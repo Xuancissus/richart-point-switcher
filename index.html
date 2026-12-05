@@ -3,10 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="台新 Richart 卡切換刷試算：記錄今天的消費，算出 23:59 前該切換哪個方案。個人工具，非台新銀行官方服務。">
+<meta name="description" content="台新 Richart 卡切換刷試算：記錄今天的消費，算出 23:59 前該切換 7+1 的哪個方案，附方案回饋率總覽與常見問題。個人工具，非台新銀行官方服務。">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#D70C18">
-<title>權益聰明切</title>
+<title>權益聰明切｜Richart 卡切換刷試算（非官方）</title>
+<link rel="canonical" href="https://xuancissus.github.io/richart-point-switcher/">
+<!-- Social preview (LINE, Facebook, Threads). og.png is 1200x630 -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="權益聰明切">
+<meta property="og:title" content="權益聰明切｜Richart 卡切換刷試算（非官方）">
+<meta property="og:description" content="記錄今天的消費，算出今天該切換 Richart 卡的哪個權益方案。非台新銀行官方服務，不需帳號、卡號。">
+<meta property="og:url" content="https://xuancissus.github.io/richart-point-switcher/">
+<meta property="og:image" content="https://xuancissus.github.io/richart-point-switcher/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="權益聰明切：Richart 卡切換刷試算，非官方個人工具">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Structured data for search engines and AI assistants. Update dateModified on every release. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "權益聰明切",
+  "alternateName": "Richart 卡切換刷試算",
+  "url": "https://xuancissus.github.io/richart-point-switcher/",
+  "description": "台新 Richart 卡 7+1 切換方案試算工具：輸入當天刷卡的店家、金額與付款方式，算出 23:59 前切換哪個方案台新 Point 最多。個人開發的非官方工具，資料只存在使用者的瀏覽器。",
+  "inLanguage": "zh-Hant-TW",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (web browser)",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "dateModified": "2026-12-06"
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23D70C18'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 /* Number font is served from this site (no Google Fonts request, so visitors' IPs are not sent to Google).
@@ -111,10 +141,11 @@ button,input,select{font:inherit;color:inherit}
 
 /* Settings (collapsed by default) */
 #settings{grid-area:settings;padding:0}
-#settings summary{display:flex;justify-content:space-between;gap:var(--sp-3);align-items:center;min-height:52px;padding:var(--sp-2) var(--sp-4);cursor:pointer;list-style:none;flex-wrap:wrap}
-#settings summary::-webkit-details-marker{display:none}
-#settings summary h2{font-size:var(--fs-body);display:flex;gap:var(--sp-2);align-items:center}
-#settings[open] summary .chev{transform:rotate(90deg)}
+#guide{grid-area:guide;padding:0}
+#settings summary,#guide summary{display:flex;justify-content:space-between;gap:var(--sp-3);align-items:center;min-height:52px;padding:var(--sp-2) var(--sp-4);cursor:pointer;list-style:none;flex-wrap:wrap}
+#settings summary::-webkit-details-marker,#guide summary::-webkit-details-marker{display:none}
+#settings summary h2,#guide summary h2{font-size:var(--fs-body);display:flex;gap:var(--sp-2);align-items:center}
+#settings[open] summary .chev,#guide[open] summary .chev{transform:rotate(90deg)}
 .set-sum{font-size:var(--fs-footnote);color:var(--label-2)}
 .set-body{display:grid;gap:var(--sp-4);padding:0 var(--sp-4) var(--sp-4)}
 .opt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 var(--sp-1);align-items:start;cursor:pointer;min-height:var(--tap)}
@@ -122,9 +153,9 @@ button,input,select{font:inherit;color:inherit}
 .opt small{grid-column:2;color:var(--label-2);font-size:var(--fs-footnote)}
 .opt input:disabled~span{color:var(--label-2)}
 
-.grid{display:grid;gap:var(--sp-5);grid-template-areas:"items" "verdict" "lookup" "settings" "notes"}
+.grid{display:grid;gap:var(--sp-5);grid-template-areas:"items" "verdict" "lookup" "settings" "guide" "notes"}
 @media (min-width:880px){
-  .grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"items verdict" "lookup verdict" "settings verdict" "notes .";align-items:start}
+  .grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"items verdict" "lookup verdict" "settings verdict" "guide verdict" "notes .";align-items:start}
 }
 section{min-width:0}
 .panel{background:var(--surface);border:var(--hairline) solid var(--separator);border-radius:var(--r-card);padding:var(--sp-4)}
@@ -265,6 +296,7 @@ select{min-height:var(--tap);border:var(--hairline) solid var(--separator);borde
 .qchip .qx{display:inline-flex;align-items:center;padding:0 var(--sp-3) 0 var(--sp-2);color:var(--label-3)}
 .qchip .qx:hover{color:var(--label)}
 .m-fav{margin-left:var(--sp-2);font-size:var(--fs-footnote)}
+.list-note{margin:var(--sp-2) 0 0;font-size:var(--fs-footnote);color:var(--label-2)}
 .empty{color:var(--label-2);font-size:var(--fs-subhead);margin:0;padding:var(--sp-3);border:var(--hairline) dashed var(--separator);border-radius:var(--r-control)}
 
 /* Lookup */
@@ -281,6 +313,17 @@ td.m{color:var(--warn)}
 .m-title{font-weight:700;margin:0}
 .m-note{margin:var(--sp-2) 0 0;font-size:var(--fs-footnote);color:var(--label-2);max-width:65ch}
 
+/* Plan overview and FAQ (static text, readable without JavaScript) */
+.guide-body{display:grid;gap:var(--sp-4);padding:0 var(--sp-4) var(--sp-4);font-size:var(--fs-footnote);color:var(--label-2)}
+.guide-body h3{margin:0 0 var(--sp-1);font-size:var(--fs-subhead);color:var(--label)}
+.guide-body p{margin:0}
+.guide-body p + p{margin-top:var(--sp-1)}
+.guide-body table{min-width:0;font-size:var(--fs-footnote)}
+.guide-body th,.guide-body td{white-space:normal;text-align:left;vertical-align:top}
+.guide-body td:nth-child(2){font-family:var(--font-num);white-space:nowrap;color:var(--label)}
+.guide-body .plans td:first-child,.guide-body thead th{white-space:nowrap}
+.guide-body .src{font-size:var(--fs-caption)}
+
 /* Notes */
 #notes{grid-area:notes}
 #notes h2{font-size:var(--fs-body);margin-bottom:var(--sp-2)}
@@ -293,7 +336,7 @@ td.m{color:var(--warn)}
 </head>
 <body>
 <header class="banner"><div class="banner-in">
-  <p class="eyebrow">台新 Richart 卡 · 規則抓取日 2026/10/23</p>
+  <p class="eyebrow">台新 Richart 卡 · 規則確認日 2026/12/5</p>
   <h1>權益聰明切</h1>
   <p class="banner-note">個人試算工具，非台新銀行官方服務。本頁不會要求帳號、密碼或卡號，記錄只存在你的瀏覽器。</p>
   <button type="button" class="linkbtn" id="updBtn">檢查更新</button>
@@ -363,18 +406,74 @@ td.m{color:var(--warn)}
       </div>
     </details>
 
+    <details id="guide" class="panel">
+      <summary><h2><svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>方案總覽與常見問題</h2><span class="set-sum">回饋率、付款方式</span></summary>
+      <div class="guide-body">
+        <div>
+          <h3>這個工具怎麼用？</h3>
+          <p>睡前輸入今天刷卡的店家、金額和付款方式，工具會算出 Richart 卡 7+1 每個方案能拿到幾點台新 Point，並推薦點數最多的方案。23:59 前到 Richart Life App 切換（正卡人操作，每天限一次），當天 0 點起的消費都用切換後的方案計算。</p>
+        </div>
+        <div>
+          <h3>Richart 卡 7+1 方案的回饋率是多少？</h3>
+          <div class="matrix-wrap"><table class="plans">
+            <thead><tr><th>方案</th><th>最高回饋</th><th>條件</th></tr></thead>
+            <tbody>
+              <tr><td>Chill刷</td><td>10%</td><td>官網指定通路（部分通路 5% 或 3.3%）；只開放切換到 2026/12/31</td></tr>
+              <tr><td>Pay著刷</td><td>3.8%</td><td>用台新Pay（含 TWQR、台新Pay+）付款；LINE Pay、全盈+Pay 付款 2.3%</td></tr>
+              <tr><td>天天刷</td><td>3.3%</td><td>官網指定通路；7-11、全家用台新Pay 付款 3.3%</td></tr>
+              <tr><td>大筆刷</td><td>3.3%</td><td>官網指定通路</td></tr>
+              <tr><td>好饗刷</td><td>3.3%</td><td>餐廳（以刷卡簽單行業別判斷）、Uber Eats、Foodpanda</td></tr>
+              <tr><td>數趣刷</td><td>3.3%</td><td>官網指定通路</td></tr>
+              <tr><td>玩旅刷</td><td>3.3%</td><td>官網指定通路</td></tr>
+              <tr><td>假日刷</td><td>2%</td><td>週六、週日與國定假日，不限通路</td></tr>
+            </tbody>
+          </table></div>
+          <p>以上是 LEVEL 2（設定台新帳戶自動扣繳卡款）的回饋；LEVEL 1 各方案最高 1.3%。不在方案通路內的一般消費 0.3%。點數逐筆計算、小數點後無條件捨去。</p>
+        </div>
+        <div>
+          <h3>哪些付款方式適用哪些方案？</h3>
+          <div class="matrix-wrap"><table>
+            <thead><tr><th>付款方式</th><th>適用方案</th><th>說明</th></tr></thead>
+            <tbody>
+              <tr><td>實體卡、線上刷卡號、台新Pay、Apple Pay、Google 錢包、Samsung Pay</td><td>全部</td><td>所有方案都適用</td></tr>
+              <tr><td>LINE Pay</td><td>3 個</td><td>Chill刷、Pay著刷、假日刷；天天刷只有 LINE GO 例外</td></tr>
+              <tr><td>全盈+Pay</td><td>2 個</td><td>Pay著刷、假日刷</td></tr>
+              <tr><td>街口、全支付等其他支付</td><td>0.3%</td><td>只有一般消費回饋</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <h3>便利商店怎麼刷才有回饋？</h3>
+          <p>只有 7-11、全家用台新Pay 付款才有回饋：切 Pay著刷 3.8%、天天刷 3.3%。實體卡、LINE Pay 都是 0 點；台新Pay 在超商單筆上限 NT$3,000，代收代繳、禮物卡、儲值不回饋。萊爾富、OK、全聯、大全聯不論怎麼付都沒有回饋。</p>
+        </div>
+        <div>
+          <h3>Chill刷什麼時候結束？</h3>
+          <p>Chill刷只在 2026/7/8–2026/12/31 開放切換。Richart 卡整體權益期間是 2026/7/1–2027/12/31。</p>
+        </div>
+        <div>
+          <h3>手搖飲、咖啡要切哪個方案？</h3>
+          <p>官網點名的 Chill刷品牌（例如 50嵐）切 Chill刷。官網沒有列出的手搖飲、咖啡，本工具推測比照餐飲算好饗刷 3.3%，實際以刷卡簽單的行業別為準；在聯合信用卡中心小額支付名單上的店家不回饋。</p>
+        </div>
+        <div>
+          <h3>我的資料會被上傳嗎？</h3>
+          <p>不會。消費紀錄只存在你這台裝置的瀏覽器，本頁不會要求帳號、密碼或卡號，也沒有追蹤或分析程式。</p>
+        </div>
+        <p class="src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁，2026/12/5 確認。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
+      </div>
+    </details>
+
     <section id="notes">
       <h2>規則來源與計算假設</h2>
       <ul>
-        <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，2026/10/23 抓取。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2026/12/31。</li>
-        <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 2026/9/30，共 19,138 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE 有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
+        <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，2026/10/23 抓取，2026/12/5 再次確認。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2026/12/31。</li>
+        <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 2026/11/30，共 19,794 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE 有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
         <li>勾選「已設定自動扣繳」時以 LEVEL 2 計算（設定後次期帳單結帳才生效）；不勾選時以 LEVEL 1 計算，所有方案的加碼最高 1.3%，LINE Pay 加碼券也不適用。保費 1.3% 與一般消費 0.3% 不受影響。</li>
         <li>付款方式「信用卡」包含實體卡、線上刷卡號、Apple Pay、Google 錢包、Samsung Pay；「TWQR」是用台新Pay掃台灣Pay QR Code；「台新Pay+」是日韓海外支付；「其他」是街口、全支付、OPEN錢包、百貨自家錢包等。</li>
         <li>點數逐筆計算、小數點後無條件捨去，所以小額消費可能是 0 點。</li>
         <li>官網沒寫清楚的情況，依你的決定（2026/10/23）計算：用台新Pay TWQR 或台新Pay+ 付款時，同時算店家所屬方案（例如 Chill刷名單店家 10%）和 Pay著刷；街口、全支付等其他支付綁卡，以及用 LINE Pay 等方式付保費，算一般 0.3% 和付款方式適用的方案（例如 LINE Pay 在 Pay著刷 2.3%）。</li>
         <li>每期帳單可加碼的消費額上限是「永久額度 + 30 萬」；LINE Pay 加碼券每月上限 500 點。工具沒有追蹤這兩個上限。</li>
         <li>假日刷：週六、週日自動算假日。平日的國定假日取自台新官網列出的連續假期表（2026/9/25 至 2027/5/3）；超過這個日期只判斷週末，屆時需要更新假期表。</li>
-        <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷只在 2026/7/8–12/31 開放；LINE Pay 加碼券只在 2026/10–12 月，每月要重新領。</li>
+        <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷只在 2026/7/8–12/31 開放；LINE Pay 加碼券只在 2026/7–12 月，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">台新官網活動頁</a>，2026/12/5 查詢）。</li>
         <li>實際是否算進指定通路，以刷卡簽單上的商店名稱與行業別為準，不是看發票。</li>
         <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類別是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
         <li>標「自訂」的店家是你設定類別的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「設定 → 我的店家」可以修改或刪除。可選的類別只有對所有店家都適用的規則（餐飲、海外消費、非回饋店家、一般店家）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類別改成「非回饋店家」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
@@ -385,7 +484,7 @@ td.m{color:var(--warn)}
 </div>
 
 <script>
-// ---------- Rule data (from Taishin official pages, fetched 2026-10-23) ----------
+// ---------- Rule data (from Taishin official pages, fetched 2026-10-23, re-checked 2026-12-05) ----------
 const PLANS = [
   { id: 'chill',   name: 'Chill刷' },
   { id: 'pay',     name: 'Pay著刷' },
@@ -447,7 +546,7 @@ put('7-11|全家', 'cvs', { excluded: true, except: { pay: { tspay: 3.8 }, daily
   kw: '711 seven 小七 familymart 超商', exWhy: '便利商店只有用台新Pay付款才有回饋',
   note: '只有用台新Pay付款才有回饋，實體卡、LINE Pay、OPEN錢包、My FamiPay 都是 0。台新Pay在超商單筆上限 NT$3,000；代收代繳、禮物卡、儲值、菸品不回饋。' });
 put('萊爾富|OK超商', 'cvs', { excluded: true, kw: 'hilife 超商', exWhy: '便利商店屬不回饋項目', note: '任何方案、任何付款方式都沒有回饋。' });
-put('全聯福利中心|大全聯', 'daily', { excluded: true, kw: 'pxmart 超市', exWhy: '全聯／大全聯屬不回饋項目', note: '任何方案、任何付款方式都沒有回饋。' });
+put('全聯福利中心|大全聯', 'daily', { excluded: true, kw: 'pxmart 超市 px go 線上購物', exWhy: '全聯／大全聯屬不回饋項目', note: '任何方案、任何付款方式都沒有回饋，線上購物也一樣。' });
 
 // Dining
 put('一般餐廳（實體店）', 'food', { plans: { food: 3.3 }, kw: '餐廳 吃飯 小吃 restaurant 聚餐',
@@ -568,10 +667,10 @@ const OLD_CAT = { restaurant: 'food', drink: 'food', fastfood: 'food', cvs: 'non
 // Tool-made generic entries (not Taishin's own wording), shown without an "官網" label
 const GENERIC = new Set(['一般餐廳（實體店）', '其他手搖飲（未列名品牌）', '海外消費（外幣或海外商家）', '其他一般店家']);
 
-// ---------- Chains on NCCC's small-payment platform list (as of 2026/9/30) ----------
+// ---------- Chains on NCCC's small-payment platform list (as of 2026/11/30) ----------
 // Taishin's non-reward items include purchases at NCCC small-payment merchants. These chains have many
 // branches on that list, so they start as 非回饋店家; the user can change the category if their branch is not listed.
-const NCCC_AS_OF = '2026/9/30';
+const NCCC_AS_OF = '2026/11/30';
 function ncccChains(list, group) {
   const tpl = BY_NAME.get('萊爾富');
   for (const [name, n, kw = '', keys] of list) {
@@ -583,16 +682,16 @@ function ncccChains(list, group) {
   }
 }
 ncccChains([
-  ['八方雲集', 1515, '鍋貼 水餃'], ['梁社漢排骨', 453, '排骨 便當'], ['晨間廚房', 405, '早餐'], ['Q Burger', 399, '早餐 qburger', ['qburger']],
-  ['必勝客', 332, 'pizza hut 披薩'], ['拉亞漢堡', 175, '早餐'], ['錢都日式涮涮鍋', 120, '火鍋'], ['鬍鬚張', 115, '滷肉飯'], ['Subway', 112, '潛艇堡'],
-  ['弘爺漢堡', 76, '早餐'], ['六扇門時尚湯鍋', 94, '火鍋'], ['漢堡王', 86, 'burger king', ['漢堡王', '台鋼漢堡王']], ['すき家', 81, 'sukiya 牛丼 食其家', ['すき家', 'sukiya']],
+  ['八方雲集', 1545, '鍋貼 水餃'], ['梁社漢排骨', 457, '排骨 便當'], ['晨間廚房', 407, '早餐'], ['Q Burger', 408, '早餐 qburger', ['qburger']],
+  ['必勝客', 332, 'pizza hut 披薩'], ['拉亞漢堡', 171, '早餐'], ['錢都日式涮涮鍋', 121, '火鍋'], ['鬍鬚張', 117, '滷肉飯'], ['Subway', 111, '潛艇堡'],
+  ['弘爺漢堡', 77, '早餐'], ['六扇門時尚湯鍋', 95, '火鍋'], ['漢堡王', 85, 'burger king', ['漢堡王', '台鋼漢堡王']], ['すき家', 83, 'sukiya 牛丼 食其家', ['すき家', 'sukiya']],
   ['頂呱呱', 37, '炸雞'], ['五花馬水餃館', 31, '水餃'],
 ], 'food');
 ncccChains([
-  ['麻古茶坊', 452, 'macu 手搖', ['麻古', 'macu']], ['85度C', 345, '麵包 蛋糕 咖啡'], ['可不可熟成紅茶', 245, 'kebuke 手搖', ['可不可']], ['COMEBUY', 154, '手搖'],
-  ['TEA TOP第一味', 143, 'teatop 手搖', ['teatop', '台灣第一味']], ['烏弄', 84, '手搖'], ['大苑子', 83, '手搖'], ['大茗本位製茶堂', 76, '手搖', ['大茗']],
-  ['萬波', 74, '手搖', ['萬波']], ['鶴茶樓', 68, '手搖'], ['珍煮丹', 64, '手搖'], ['先喝道', 55, '手搖'], ['茶聚', 44, '手搖'], ['鮮自然', 40, '手搖'],
-  ['黑沃咖啡', 39, 'black whale hwc 咖啡', ['黑沃', 'hwc黑沃']], ['玉津咖啡', 35, '咖啡'], ['白巷子', 33, '手搖'], ['拎茶', 29, '手搖'],
+  ['麻古茶坊', 457, 'macu 手搖', ['麻古', 'macu']], ['85度C', 345, '麵包 蛋糕 咖啡'], ['可不可熟成紅茶', 243, 'kebuke 手搖', ['可不可']], ['COMEBUY', 153, '手搖'],
+  ['TEA TOP第一味', 143, 'teatop 手搖', ['teatop', '台灣第一味']], ['烏弄', 84, '手搖'], ['大苑子', 83, '手搖'], ['大茗本位製茶堂', 75, '手搖', ['大茗']],
+  ['萬波', 74, '手搖', ['萬波']], ['鶴茶樓', 66, '手搖'], ['珍煮丹', 64, '手搖'], ['先喝道', 55, '手搖'], ['茶聚', 43, '手搖'], ['鮮自然', 42, '手搖'],
+  ['黑沃咖啡', 41, 'black whale hwc 咖啡', ['黑沃', 'hwc黑沃']], ['玉津咖啡', 33, '咖啡'], ['白巷子', 33, '手搖'], ['拎茶', 27, '手搖'], ['迷客夏', 166, 'milksha 手搖', ['迷客夏', 'milksha']],
 ], 'drink');
 
 // ---------- Built-in brand list (category guessed from general knowledge, NOT from Taishin's terms) ----------
@@ -699,7 +798,7 @@ function pick(c) {
   const best = list => list.reduce((a, b) => (b.rate > a.rate ? b : a), { rate: 0, sure: true, why: '沒有回饋' });
   return { sure: best(c.filter(x => x.sure)), opt: best(c) };
 }
-// LINE Pay coupon bonus (10–12/2026): +1.5% for LINE Pay in Taiwan/NTD, any plan, separate floor; requires auto-debit
+// LINE Pay coupon bonus (7–12/2026, official promo page checked 2026-12-05): +1.5% for LINE Pay in Taiwan/NTD, any plan, separate floor; requires auto-debit
 const couponApplies = (m, pay, ctx) => ctx.lp && ctx.lv2 && pay === 'linepay' && !m.excluded && !m.overseas;
 function couponBonus(m, pay, amt, ctx) {
   if (!couponApplies(m, pay, ctx)) return 0;
@@ -709,7 +808,7 @@ function couponBonus(m, pay, amt, ctx) {
 // Benefit period, plan windows and coupon months
 const PERIOD = { start: '2026-07-01', end: '2027-12-31' };
 const planOpen = (plan, ds) => plan !== 'chill' || (ds >= '2026-07-08' && ds <= '2026-12-31');
-const couponMonth = ds => ds >= '2026-10-01' && ds <= '2026-12-31';
+const couponMonth = ds => ds >= '2026-07-01' && ds <= '2026-12-31';
 
 const CUSTOM_NOTE = '這家店的類別是你設定的，實際回饋以刷卡簽單上的行業別為準。';
 function getM(name) {
@@ -788,6 +887,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catc
 
 // ---------- Rendering ----------
 const $ = id => document.getElementById(id);
+const mdLabel = ds => `${+ds.slice(5, 7)}/${+ds.slice(8, 10)}`;   // '2026-12-06' -> '12/6'
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const fmtRate = r => (r === 0 ? '0' : r + '%');
 
@@ -825,8 +925,8 @@ function renderToggles() {
   $('lpcoupon').checked = got;
   $('lpText').textContent = cm ? `已領 ${month} 月 LINE Pay 加碼券` : 'LINE Pay 加碼券';
   $('lpSmall').textContent = cm
-    ? 'LINE Pay 付款再加 1.5%，每月上限 500 點。每個月要在 Richart Life App 重新領。'
-    : '這個月份沒有加碼券活動（只有 2026 年 10–12 月）。';
+    ? 'LINE Pay 付款再加 1.5%，每月上限 500 點。每個月要在 Richart Life App 重新領（限量），還要設定台新帳戶自動扣繳、綁定台新銀行 LINE 官方帳號個人化服務。'
+    : '這個月份沒有加碼券活動（只有 2026 年 7–12 月）。';
   $('setSum').textContent = (state.lv2 ? 'LEVEL 2' : 'LEVEL 1，加碼最高 1.3%') +
     (cm ? `・${month} 月 LINE Pay 券${got ? '已領' : '未領'}` : '');
 }
@@ -863,19 +963,24 @@ function totals() {
 
 function renderVerdict(rows) {
   const el = $('verdict');
+  // Wording follows the date being viewed: 今天 for today, otherwise the date itself
+  const now = clampDate(today()), isToday = viewDate === now, dayWord = isToday ? '今天' : '這天';
+  const eyebrow = `<p class="eyebrow">${isToday ? '今天' : mdLabel(viewDate) + ' '}建議切換</p>`;
+  const remindText = viewDate < now
+    ? `切換要在當天 23:59 前完成，${mdLabel(viewDate)} 已經過了，結果僅供參考。`
+    : `${isToday ? '' : mdLabel(viewDate) + ' '}23:59 前到 Richart Life App 切換（正卡人操作，每天限一次）。當天 0 點起的消費都用切換後的方案計算。`;
   const valid = state.items.filter(i => i.amt > 0);
   const sorted = [...rows].sort((a, b) => b.sure - a.sure || b.opt - a.opt);
   const best = sorted[0];
   const max = Math.max(1, ...rows.map(r => r.opt));
   let top;
   if (!valid.length) {
-    top = `<p class="eyebrow">今天建議切換</p><div class="plan-name none">先加入今天的消費</div>
-`;
+    top = `${eyebrow}<div class="plan-name none">先加入${dayWord}的消費</div>`;
   } else if (best.sure === 0) {
-    top = `<p class="eyebrow">今天建議切換</p><div class="plan-name none">哪個方案都是 0 點</div>`;
+    top = `${eyebrow}<div class="plan-name none">哪個方案都是 0 點</div>`;
   } else {
     const ties = sorted.filter(r => r.sure === best.sure && r.opt === best.opt).map(r => r.plan.name);
-    top = `<p class="eyebrow">今天建議切換</p>
+    top = `${eyebrow}
       <div class="plan-name">${esc(ties.join('／'))}</div>
       <p class="big-pts">台新Point <b>${best.sure}</b> 點</p>`;
   }
@@ -891,7 +996,7 @@ function renderVerdict(rows) {
   }).join('');
   el.innerHTML = `<div class="verdict-top">${top}</div>
     <ol class="rank">${rank}</ol>
-    <p class="remind">23:59 前到 Richart Life App 切換（正卡人操作，每天限一次）。當天 0 點起的消費都用切換後的方案計算。${state.lv2 ? '' : '<br>目前以 LEVEL 1 計算（未設定自動扣繳）。'}</p>`;
+    <p class="remind">${remindText}${state.lv2 ? '' : '<br>目前以 LEVEL 1 計算（未設定自動扣繳）。'}</p>`;
   return best.sure > 0 ? best.plan.id : null;
 }
 
@@ -909,7 +1014,7 @@ function zeroReason(it, m, c) {
   const otherPayWorks = PAYS.some(([k]) => k !== it.pay && k !== 'other' && rateWith(k) > 0);
   // Check the chosen payment first: excluded stores with a payment exception (7-11/FamilyMart + 台新Pay) still earn
   if (rateWith(it.pay) > 0) return '金額過低';
-  return otherPayWorks ? '付款方式不適用' : '非回饋店家';
+  return otherPayWorks ? '付款方式不適用' : m.nccc ? '在聯卡小額名單上，不回饋' : '非回饋店家';
 }
 const openItems = new Set();
 const catOpenItems = new Set();   // rows whose category choices are open
@@ -918,7 +1023,7 @@ function renderItems(bestPlan, list = $('itemList')) {
   const c = ctx();
   let notice = '';
   if (state.example) notice = `<div class="notice"><span>以下是範例，改成你今天刷的消費，或清空重來。</span><button type="button" class="linkbtn" data-act="clear">清空範例</button></div>`;
-  else if (state.date !== viewDate && state.items.length) notice = `<div class="notice"><span>這份清單是 ${esc(state.date)} 的。</span><button type="button" class="linkbtn" data-act="clear">清空，記這天的</button></div>`;
+  else if (state.date !== viewDate && state.items.length) notice = `<div class="notice"><span>這份清單是 ${esc(mdLabel(state.date))} 的。</span><button type="button" class="linkbtn" data-act="clear">清空，記這天的</button></div>`;
   $('dateNotice').innerHTML = notice;
 
   if (!state.items.length) { list.innerHTML = '<p class="empty">還沒有記錄。在下方輸入店家後按「加入」，或點常用店家。</p>'; return; }
@@ -953,7 +1058,7 @@ function renderItems(bestPlan, list = $('itemList')) {
     lines.push(`<div class="d-sec"><p class="d-label">各方案點數</p>${groups.length
       ? `<ul class="perplan">${groups.map((g, i) => {
           const best = bestPlan && g.ps.some(p => p.id === bestPlan);
-          return `<li class="${best ? 'best' : ''}"><span>${esc(groupLabel(g, i))}${best ? '<small class="badge">今天建議</small>' : ''}</span><span class="num">${g.ps.length > 1 ? '各 ' : ''}${g.v} 點</span></li>`;
+          return `<li class="${best ? 'best' : ''}"><span>${esc(groupLabel(g, i))}${best ? `<small class="badge">${viewDate === clampDate(today()) ? '今天建議' : '建議'}</small>` : ''}</span><span class="num">${g.ps.length > 1 ? '各 ' : ''}${g.v} 點</span></li>`;
         }).join('')}</ul>`
       : `<p class="zero-msg">0 點（${zeroReason(it, m, c)}）</p>`}</div>`);
     const flag = !!m.needsCat;
@@ -971,7 +1076,9 @@ function renderItems(bestPlan, list = $('itemList')) {
       <div class="detail" id="det-${it.id}"${open ? '' : ' hidden'}>${lines.join('')}</div>
     </div>`;
   }).join('');
-  list.innerHTML = `<div class="cols"><span>店家</span><span>金額</span><span>付款方式</span><span>點數</span></div>${rows}`;
+  // The points column uses the recommended plan; say so, since a store can show 0 here and earn points under another plan
+  const colNote = bestPlan ? `<p class="list-note">點數欄是切換建議的「${esc(PLAN_NAME[bestPlan])}」時的點數；點店家名稱可看其他方案。</p>` : '';
+  list.innerHTML = `<div class="cols"><span>店家</span><span>金額</span><span>付款方式</span><span>點數</span></div>${rows}${colNote}`;
 }
 
 function renderMyStores() {
@@ -1092,8 +1199,10 @@ function makeSearch(input, box, onPick, opts = {}) {
   input.addEventListener('click', () => { if (box.hidden) show(); });
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter' && opts.manual) {
-      // Manual mode: Enter keeps (or reopens) the suggestions and changes nothing; the user picks one or presses 加入
+      // Manual mode: Enter adds the store only when the text is a store the tool knows (or a picked suggestion).
+      // Any other text just keeps the suggestions open, so a typo never becomes a new custom store by accident.
       e.preventDefault();
+      if (findByName(input.dataset.pick || input.value.trim())) { opts.submit(); return; }
       if (box.hidden) show();
       return;
     }
@@ -1111,8 +1220,9 @@ function makeSearch(input, box, onPick, opts = {}) {
       return;
     }
     if (opts.manual) {
-      input.value = b.dataset.name; input.dataset.pick = b.dataset.name; close(); input.focus();
-      input.dispatchEvent(new Event('change'));
+      // Suggestions are stores the tool knows, so tapping one adds it at once (no second tap on 加入)
+      input.value = b.dataset.name; input.dataset.pick = b.dataset.name; close();
+      opts.submit();
       return;
     }
     onPick(getM(b.dataset.name)); input.value = ''; close();
@@ -1236,7 +1346,7 @@ $('matrix').addEventListener('click', e => { const b = e.target.closest('[data-f
 // 'toggle' does not bubble, so listen in the capture phase to remember whether the full table is open
 $('matrix').addEventListener('toggle', e => { if (e.target.classList.contains('full-table')) tableOpen = e.target.open; }, true);
 
-makeSearch($('addSearch'), $('addSugg'), addItem, { manual: true });
+makeSearch($('addSearch'), $('addSugg'), addItem, { manual: true, submit: () => { syncAddBtn(); $('addBtn').click(); } });
 // 加入 adds whatever is in the search bar: the picked suggestion, an exact name, the best match, or 其他一般店家
 const syncAddBtn = () => { $('addBtn').disabled = !$('addSearch').value.trim(); };
 $('addSearch').addEventListener('input', syncAddBtn);
@@ -1292,7 +1402,7 @@ renderAll();
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this only checks whether
 // a newer version of this tool, with updated rules, has been published next to it (version.json).
-const APP_VERSION = '2026.10.27-1';
+const APP_VERSION = '2026.12.06-1';
 $('updBtn').addEventListener('click', async () => {
   const msg = $('updMsg'), btn = $('updBtn');
   msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
