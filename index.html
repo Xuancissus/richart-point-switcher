@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="台新 Richart 卡切換刷試算：記錄今天的消費，算出 23:59 前該切換 7+1 的哪個方案，附方案回饋率總覽與常見問題。個人工具，非台新銀行官方服務。">
+<meta name="description" content="台新 Richart 卡回饋試算：記錄今天的消費，算出今天切換哪個權益方案回饋最多，附 7+1 方案回饋率總覽與常見問題。個人工具，非台新銀行官方服務。">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#D70C18">
-<title>權益聰明切｜Richart 卡切換刷試算（非官方）</title>
+<title>台新 Richart 卡回饋試算｜權益聰明切（非官方）</title>
 <link rel="canonical" href="https://xuancissus.github.io/richart-point-switcher/">
 <!-- Social preview (LINE, Facebook, Threads). og.png is 1200x630 -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="權益聰明切">
-<meta property="og:title" content="權益聰明切｜Richart 卡切換刷試算（非官方）">
-<meta property="og:description" content="記錄今天的消費，算出今天該切換 Richart 卡的哪個權益方案。非台新銀行官方服務，不需帳號、卡號。">
+<meta property="og:title" content="台新 Richart 卡回饋試算｜權益聰明切（非官方）">
+<meta property="og:description" content="記錄今天的消費，算出今天切換 Richart 卡哪個權益方案回饋最多。非台新銀行官方服務，不需帳號、卡號。">
 <meta property="og:url" content="https://xuancissus.github.io/richart-point-switcher/">
 <meta property="og:image" content="https://xuancissus.github.io/richart-point-switcher/og.png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "權益聰明切",
-  "alternateName": "Richart 卡切換刷試算",
+  "alternateName": "台新 Richart 卡回饋試算",
   "url": "https://xuancissus.github.io/richart-point-switcher/",
   "description": "台新 Richart 卡 7+1 切換方案試算工具：輸入當天刷卡的店家、金額與付款方式，算出 23:59 前切換哪個方案台新 Point 最多。個人開發的非官方工具，資料只存在使用者的瀏覽器。",
   "inLanguage": "zh-Hant-TW",
@@ -410,8 +410,8 @@ td.m{color:var(--warn)}
       <summary><h2><svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>方案總覽與常見問題</h2><span class="set-sum">回饋率、付款方式</span></summary>
       <div class="guide-body">
         <div>
-          <h3>這個工具怎麼用？</h3>
-          <p>睡前輸入今天刷卡的店家、金額和付款方式，工具會算出 Richart 卡 7+1 每個方案能拿到幾點台新 Point，並推薦點數最多的方案。23:59 前到 Richart Life App 切換（正卡人操作，每天限一次），當天 0 點起的消費都用切換後的方案計算。</p>
+          <h3>台新 Richart 卡怎麼切換方案，回饋最多？</h3>
+          <p>Richart 卡每天可以切換一次方案。睡前輸入今天刷卡的店家、金額和付款方式，工具會算出 Richart 卡 7+1 每個方案能拿到幾點台新 Point，並推薦點數最多的方案。23:59 前到 Richart Life App 切換（正卡人操作，每天限一次），當天 0 點起的消費都用切換後的方案計算。</p>
         </div>
         <div>
           <h3>Richart 卡 7+1 方案的回饋率是多少？</h3>
@@ -1402,7 +1402,7 @@ renderAll();
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this only checks whether
 // a newer version of this tool, with updated rules, has been published next to it (version.json).
-const APP_VERSION = '2026.12.06-1';
+const APP_VERSION = '2026.12.06-2';
 $('updBtn').addEventListener('click', async () => {
   const msg = $('updMsg'), btn = $('updBtn');
   msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
