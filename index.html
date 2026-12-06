@@ -108,6 +108,8 @@ body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font-bod
 .wrap{max-width:1080px;margin:0 auto;padding-block:var(--sp-5) 48px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{margin:0;text-wrap:balance;line-height:var(--lh-tight)}
+.load-error{grid-column:1/-1;text-align:center}
+.load-error p{margin:0 0 var(--sp-2)}
 .eyebrow{margin:0;font-size:var(--fs-caption);letter-spacing:.06em;color:var(--label-2)}
 .num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
@@ -336,7 +338,7 @@ td.m{color:var(--warn)}
 </head>
 <body>
 <header class="banner"><div class="banner-in">
-  <p class="eyebrow">台新 Richart 卡 · 規則確認日 2026/12/5</p>
+  <p class="eyebrow">台新 Richart 卡 · 規則確認日 <span id="rulesDate">2026/12/5</span></p>
   <h1>權益聰明切</h1>
   <p class="banner-note">個人試算工具，非台新銀行官方服務。本頁不會要求帳號、密碼或卡號，記錄只存在你的瀏覽器。</p>
   <button type="button" class="linkbtn" id="updBtn">檢查更新</button>
@@ -466,7 +468,7 @@ td.m{color:var(--warn)}
       <h2>規則來源與計算假設</h2>
       <ul>
         <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，2026/10/23 抓取，2026/12/5 再次確認。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2026/12/31。</li>
-        <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 2026/11/30，共 19,794 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE 有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
+        <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 <span id="ncccAsOf">2026/11/30</span>，共 <span id="ncccBranches">19,794</span> 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE 有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
         <li>勾選「已設定自動扣繳」時以 LEVEL 2 計算（設定後次期帳單結帳才生效）；不勾選時以 LEVEL 1 計算，所有方案的加碼最高 1.3%，LINE Pay 加碼券也不適用。保費 1.3% 與一般消費 0.3% 不受影響。</li>
         <li>付款方式「信用卡」包含實體卡、線上刷卡號、Apple Pay、Google 錢包、Samsung Pay；「TWQR」是用台新Pay掃台灣Pay QR Code；「台新Pay+」是日韓海外支付；「其他」是街口、全支付、OPEN錢包、百貨自家錢包等。</li>
         <li>點數逐筆計算、小數點後無條件捨去，所以小額消費可能是 0 點。</li>
@@ -484,17 +486,30 @@ td.m{color:var(--warn)}
 </div>
 
 <script>
-// ---------- Rule data (from Taishin official pages, fetched 2026-10-23, re-checked 2026-12-05) ----------
-const PLANS = [
-  { id: 'chill',   name: 'Chill刷' },
-  { id: 'pay',     name: 'Pay著刷' },
-  { id: 'daily',   name: '天天刷' },
-  { id: 'big',     name: '大筆刷' },
-  { id: 'food',    name: '好饗刷' },
-  { id: 'digi',    name: '數趣刷' },
-  { id: 'travel',  name: '玩旅刷' },
-  { id: 'holiday', name: '假日刷' },
-];
+(async () => {
+// ---------- Rule data: loaded from rules.json (Taishin's rules as data; the code below only calculates) ----------
+// cache: 'no-cache' asks the server every time, so updated rules apply on the next page load
+let R;
+try {
+  const res = await fetch('rules.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(res.status);
+  R = await res.json();
+} catch (e) {
+  // Without rules nothing can be calculated: hide the tool and show only a message with a reload button
+  const wrap = document.querySelector('.wrap');
+  for (const el of wrap.children) el.style.display = 'none';
+  document.getElementById('updBtn').style.display = 'none';
+  const box = document.createElement('div');
+  box.className = 'panel load-error'; box.setAttribute('role', 'alert');
+  box.innerHTML = '<p>規則資料載入失敗，暫時無法試算。請確認網路連線後重新整理。</p><button type="button" class="linkbtn">重新整理</button>';
+  box.querySelector('button').addEventListener('click', () => location.reload());
+  wrap.prepend(box);
+  return;
+}
+const PLANS = R.plans.map(({ id, name }) => ({ id, name }));
+// Plans that can only be selected during a window, e.g. { chill: ['2026-07-08', '2026-12-31'] }
+const PLAN_OPEN = Object.fromEntries(R.plans.filter(p => p.open).map(p => [p.id, p.open]));
+const RATES = R.rates;
 const PLAN_NAME = Object.fromEntries(PLANS.map(p => [p.id, p.name]));
 
 const PAYS = [
@@ -510,7 +525,7 @@ const PAY_NAME = Object.fromEntries(PAYS);
 
 // Whether a payment method counts toward a designated-channel plan (other than Pay著刷).
 // TWQR and 台新Pay+ count both for Pay著刷 and for the store's own plan (user's decision, 2026-10-23)
-const CHANNEL_PAY = { card: 'yes', tspay: 'yes', twqr: 'yes', tspayplus: 'yes', linepay: 'no', plus: 'no', other: 'no' };
+const CHANNEL_PAY = R.channelPay;
 
 const GROUP = {
   cvs: '便利商店', food: '餐飲', drink: '手搖飲／咖啡', dept: '百貨／Outlet', shop: '網購', home: '居家／服飾',
@@ -518,7 +533,7 @@ const GROUP = {
   drug: '藥妝藥局', travel: '旅遊／海外', hotel: '飯店', bill: '繳費／保費', other: '其他',
 };
 
-const CHILL_NOTE = 'Chill刷限獨立店或官網；在百貨、momo、外送平台購買不算，透過 Uber Eats 或蝦皮只有 3.3%。Chill刷開放切換到 2026/12/31。';
+const CHILL_NOTE = R.texts.chill;
 
 const MERCHANTS = [];
 const BY_NAME = new Map();
@@ -541,115 +556,6 @@ function put(names, group, patch = {}) {
   }
 }
 
-// Convenience stores and hypermarkets (non-reward items, with the 7-11/FamilyMart Taishin Pay exception)
-put('7-11|全家', 'cvs', { excluded: true, except: { pay: { tspay: 3.8 }, daily: { tspay: 3.3 } }, defaultPay: 'tspay',
-  kw: '711 seven 小七 familymart 超商', exWhy: '便利商店只有用台新Pay付款才有回饋',
-  note: '只有用台新Pay付款才有回饋，實體卡、LINE Pay、OPEN錢包、My FamiPay 都是 0。台新Pay在超商單筆上限 NT$3,000；代收代繳、禮物卡、儲值、菸品不回饋。' });
-put('萊爾富|OK超商', 'cvs', { excluded: true, kw: 'hilife 超商', exWhy: '便利商店屬不回饋項目', note: '任何方案、任何付款方式都沒有回饋。' });
-put('全聯福利中心|大全聯', 'daily', { excluded: true, kw: 'pxmart 超市 px go 線上購物', exWhy: '全聯／大全聯屬不回饋項目', note: '任何方案、任何付款方式都沒有回饋，線上購物也一樣。' });
-
-// Dining
-put('一般餐廳（實體店）', 'food', { plans: { food: 3.3 }, kw: '餐廳 吃飯 小吃 restaurant 聚餐',
-  note: '好饗刷以刷卡簽單的行業別判斷（餐廳 MCC 5811–5814），不看發票店名。百貨、商場、飯店、酒吧、KTV 裡的餐廳，或透過外送平台點餐，不算好饗刷。用台新Pay（TWQR）付款切 Pay著刷可拿 3.8%。' });
-put('麥當勞', 'food', { excluded: true, except: { pay: { twqr: 3.8 } }, defaultPay: 'twqr', kw: 'mcdonald 速食',
-  exWhy: '刷卡走聯合信用卡中心小額支付，屬不回饋項目',
-  note: '實體卡不回饋。官網把麥當勞列為台新Pay（TWQR）場域，切 Pay著刷用 TWQR 付款可拿 3.8%。' });
-// Taishin's 好饗刷 terms name 麥當勞 and 肯德基 as chain fast food paid through the NCCC small-payment service (no reward)
-put('肯德基', 'food', { excluded: true, kw: 'kfc 速食 炸雞',
-  exWhy: '官網舉例：透過聯合信用卡中心小額支付收款的連鎖速食店不回饋' });
-put('王品集團（王品瘋Pay）', 'food', { plans: { food: 3.3 }, kw: '王品 西堤 陶板屋 瘋pay', note: '官網列「王品瘋Pay」為好饗刷通路。' });
-put('Uber Eats', 'food', { plans: { food: 3.3, chill: 3.3 }, kw: 'ubereats 外送', note: '須為台灣、新台幣交易。' });
-put('Foodpanda', 'food', { plans: { food: 3.3 }, kw: '熊貓 外送 panda', note: '須為台灣、新台幣交易。' });
-put('詹記麻辣火鍋|萬客什鍋|海底撈|屋馬燒肉|茶六燒肉堂|新村站著吃|燒肉政宗|碳佐麻里|雞湯大叔|gonna共樂遊|BRUN 不然|CAFE ACME|The Antipodean|貳樓|樂子 the Diner', 'food',
-  { plans: { chill: 10, food: 3.3 }, kw: '火鍋 燒肉 聚餐 早午餐 餐廳', note: CHILL_NOTE });
-put('饗饗 INPARADISE|NAGOMI', 'food', { plans: { chill: 5, food: 3.3 }, kw: '吃到飽 buffet 約會 餐廳', note: CHILL_NOTE });
-put('Fake Sober|Draft Land|臺虎精釀|ABV系列|Bar TCRC|Bar Home|Phowa|MOONROCK', 'food',
-  { plans: { chill: 10 }, kw: '酒吧 bar 精釀 喝酒', note: CHILL_NOTE + ' 酒吧不算好饗刷。' });
-
-// Drinks
-put('50嵐|得正|五桐號|龜記|UG TEA|叮哥茶飲|CAFE!N|%Arabica|COMPOSE COFFEE', 'drink',
-  { plans: { chill: 10 }, kw: '手搖 飲料 茶 咖啡 珍奶', note: CHILL_NOTE + ' 門市須提供信用卡或 LINE Pay 付款。' });
-put('茶之魔手|八曜和茶', 'drink', { plans: { chill: 10 }, kw: '手搖 飲料 茶',
-  note: '官網因品牌名稱規範從活動頁下架，但註明仍可正常獲得 Chill刷回饋。' });
-put('其他手搖飲（未列名品牌）', 'drink', { plans: { food: 3.3 }, kw: '手搖 飲料 茶 咖啡 珍奶',
-  note: '不在 Chill刷名單內，比照餐飲算好饗刷。官網寫明透過聯合信用卡中心小額支付收款的連鎖飲料店（如水巷茶弄）不回饋，這類店家實際會是 0 點。' });
-
-// Department stores, outlets, home, fashion
-put('新光三越', 'dept', { plans: { big: 3.3 }, kw: 'skm 三越 百貨',
-  note: '台北車站店不算大筆刷；百貨內簽單不是百貨名稱的店中店不算；可用 skm pay。新光三越也是台新Pay場域，切 Pay著刷用台新Pay付可拿 3.8%。' });
-put('遠東百貨|遠東SOGO|漢神巨蛋|漢神百貨|漢神洲際|台北101|遠東巨城|廣三SOGO|南紡購物中心|京站|三創生活|夢時代|統一時代|中友百貨|LaLaport', 'dept',
-  { plans: { big: 3.3 }, kw: '百貨 sogo 商場 mall', note: '以簽單商店名稱判斷；百貨內的店中店不算；用百貨自家錢包（如 101 Pay）不算。' });
-put('微風', 'dept', { plans: { big: 3.3 }, kw: 'breeze 百貨',
-  note: '限微風廣場、南京、松高、信義、南山；微風台大醫院、TRINE & ZEN、微風東岸不算；微風錢包付款不算。' });
-put('誠品生活', 'dept', { plans: { big: 3.3 }, kw: 'eslite 百貨', note: '含誠品線上；不含誠品書店。' });
-put('MITSUI OUTLET PARK|華泰名品城|SKM Park Outlets', 'dept', { plans: { big: 3.3 }, kw: 'outlet 三井' });
-put('IKEA|特力屋|HOLA|宜得利|瑪黑家居', 'home', { plans: { big: 3.3 }, kw: '家具 居家 nitori', note: '含官網，不含蝦皮等電商平台。' });
-put('UNIQLO|GU|ZARA|NET', 'home', { plans: { big: 3.3 }, kw: '服飾 衣服', note: '線上限台灣官網；百貨內店中店不算。' });
-put('lululemon', 'fit', { plans: { big: 3.3, chill: 5 }, kw: '運動 服飾', note: CHILL_NOTE });
-
-// Online shopping
-put('蝦皮|淘寶|酷澎', 'shop', { plans: { digi: 3.3, chill: 3.3 }, kw: 'shopee taobao coupang 網購 電商', note: '須為台灣、新台幣交易。' });
-put('momo|PChome|Amazon|東森|博客來|Richart Mart|PayEasy|iHerb|SHEIN|Farfetch|Olive Young', 'shop', { plans: { digi: 3.3 }, kw: '網購 電商',
-  note: '不含黃金、遊戲點數、票券、點數類商品。PChome 購物車內有儲值或電子票券時整筆不算，請分開結帳。' });
-put('Pinkoi', 'shop', { plans: { chill: 5 }, kw: '網購 設計', note: CHILL_NOTE });
-put('Apple 直營（含官網）|Studio A|DJI|Insta360|GoPro', 'tech', { plans: { chill: 3.3 }, kw: 'apple 3c 相機',
-  note: 'Apple 媒體服務（App Store、iCloud 等）屬不回饋項目，和 Apple 直營店不同。' });
-put('神腦|燦坤|全國電子|美廉社', 'tech', { kw: '3c 家電 超市', note: '官網列為台新Pay（TWQR）場域；切 Pay著刷並用台新Pay付款可拿 3.8%。' });
-
-// Entertainment, subscriptions
-put('Netflix|Disney+', 'ent', { plans: { chill: 5, digi: 3.3 }, kw: '串流 影音 訂閱' });
-put('巴哈姆特|BOOK WALKER|Animate|樂天KOBO|Readmoo讀墨|愛爾達', 'ent', { plans: { chill: 5 }, kw: '動漫 電子書 訂閱' });
-put('WEVERSE|K-MONSTAR|微樂客|五大唱片|仙女樹|FANME|NOL', 'ent', { plans: { chill: 5 }, kw: '追星 kpop 應援' });
-put('MyCard|遊戲橘子|Steam|PlayStation|Nintendo', 'ent', { plans: { digi: 3.3 }, kw: '遊戲 game' });
-put('ChatGPT|Notion|Canva|Perplexity|Claude', 'ent', { plans: { digi: 3.3 }, kw: 'ai 訂閱', note: '若透過 Google 付款（明細含 Google），每季結算後才回饋。' });
-put('知識衛星|Amazing Talker|Tutor ABC|Hahow|PressPlay', 'ent', { plans: { digi: 3.3 }, kw: '課程 線上學習' });
-put('拓元售票|KKTIX|年代售票|寬宏售票|OPENTIX|FunNow', 'ent', { plans: { food: 3.3 }, kw: '售票 演唱會 票', note: '須為台灣、新台幣交易。' });
-put('錢櫃|好樂迪|ONCOR|sing!go|享溫馨', 'ent', { plans: { food: 3.3 }, kw: 'ktv 唱歌' });
-put('YouTube Premium|Spotify|Apple 媒體服務（App Store、iCloud）|Google Play', 'ent', { excluded: true, kw: '訂閱 串流', exWhy: '媒體服務屬不回饋項目' });
-
-// Fitness, health
-put('Anytime Fitness|健身工廠|World Gym|超核心 Hypercore|KX PILATES|虎鐵健身|17FIT', 'fit', { plans: { chill: 5 }, kw: '健身 gym 皮拉提斯', note: CHILL_NOTE });
-put('Adidas|New Balance|PUMA|Onitsuka Tiger|Nike|HOKA|Salomon', 'fit', { plans: { chill: 5 }, kw: '運動 鞋 服飾', note: CHILL_NOTE });
-put('好好生醫|POPCARE好在乎|營養師輕食|VITABOX|MYPROTEIN|UrMart優馬選品', 'fit', { plans: { chill: 5 }, kw: '保健 營養', note: CHILL_NOTE });
-
-// Daily goods, transport, fuel, pharmacies (天天刷)
-put('萬家福|樂家康|大買家|唐吉訶德|LOPIA', 'daily', { plans: { daily: 3.3 }, kw: '量販 超市 家樂福 carrefour donki',
-  note: '以簽單店名判斷；美食街、商店街不算。唐吉訶德、LOPIA 不含附屬餐廳、菸品、代收、藥品、奶粉。' });
-put('智生活', 'daily', { plans: { daily: 3.3 }, kw: '到府 洗衣', note: '限智生活 App、智樂家官網訂購到府服務；管理費、生活繳費不回饋。' });
-put('臺鐵|高鐵', 'transit', { plans: { daily: 3.3 }, kw: '台鐵 火車 thsr',
-  note: '限官網、官方 App、車站窗口與售票機購票；悠遊卡、TR-PASS 不算。以購票當天的方案計算，不是乘車日。' });
-put('台灣大車隊|Yoxi|台灣Bolt|Uber（台灣）', 'transit', { plans: { daily: 3.3 }, kw: '計程車 taxi uber', note: 'Uber、Bolt 須為台灣、新台幣交易。' });
-put('LINEGO', 'transit', { plans: { daily: 3.3 }, lpDaily: true, kw: '計程車 taxi line go', note: '天天刷也接受 LINE Pay 綁定付款。' });
-put('中油直營|全國加油|全國特急電|源點EVOASIS|華城電能EVALUE|USPACE|Autopass（車麻吉）', 'transit', { plans: { daily: 3.3 }, kw: '加油 充電 停車',
-  note: '中油Pay 付款不算；USPACE 僅限停車費。' });
-put('寶雅|康是美|屈臣氏|杏一醫療|大樹藥局|丁丁藥局|佑全保健藥妝|健康人生藥局', 'drug', { plans: { daily: 3.3 }, kw: '藥妝 藥局 watsons poya',
-  note: '藥品、1 歲以下嬰幼兒奶粉、醫療器材不算；超商或量販複合門市、機場店不算。康是美、大樹藥局也是台新Pay場域。' });
-put('台北捷運（感應支付）', 'transit', { noHoliday: true, kw: 'mrt 捷運', note: '感應支付只有一般 0.3%，假日刷也不加碼。' });
-
-// Travel
-put('海外消費（外幣或海外商家）', 'travel', { plans: { travel: 3.3 }, overseas: true, kw: '日本 韓國 出國 外幣',
-  note: '以交易幣別或商家國別判斷。用新台幣結帳且商家國別是台灣，算國內消費。' });
-put('Uber（海外）|Grab|SUICA|ICOCA|PASMO|WOWPASS|AIRSIM', 'travel', { plans: { travel: 3.3 }, overseas: true, kw: '日本 韓國 交通 西瓜卡 esim' });
-put('指定航空公司（官網或櫃台購票）', 'travel', { plans: { travel: 3.3 }, kw: '機票 華航 長榮 星宇 虎航 國泰 航空',
-  note: '華航、長榮、星宇、虎航、國泰、華信、立榮、樂桃、阿聯酋、亞航、酷航、捷星、新航、日航、越捷；透過第三方平台訂票不算。' });
-put('Klook|KKday|Agoda|Booking.com|Trip.com|Airbnb|Hotels.com|Expedia', 'travel', { plans: { travel: 3.3 }, kw: '訂房 旅遊 行程',
-  note: '選「到店付款」不算。以帳單上的消費日當天方案計算。' });
-put('指定旅行社（雄獅、易遊網、東南、可樂等）', 'travel', { plans: { travel: 3.3 }, kw: '旅行社 跟團', note: '限直營通路與官網，加盟店不算。' });
-put('指定飯店（晶華、萬豪、福華、老爺、煙波、漢來等）', 'hotel', { plans: { food: 3.3 }, kw: '飯店 住宿 hotel',
-  note: '不含餐券、住宿券、代訂。完整飯店名單見官網注意事項。' });
-
-// Bills and insurance
-put('保費（保險公司自動扣繳）', 'bill', { base: 1.3, baseWhy: '保費 1.3%，不用切換', basePays: ['card', 'tspay'], noHoliday: true, kw: '保險',
-  note: '不限方案都是 1.3%。不含躉繳、投資型、彈性繳、分期 0 利率。' });
-put('保費（手動刷卡或線上投保）', 'bill', { base: 1.3, baseWhy: '保費 1.3%，不用切換', basePays: ['card', 'tspay'], kw: '保險',
-  note: '國定假日切假日刷可拿 2%。' });
-put('路邊停車費', 'bill', { excluded: true, kw: '停車', exWhy: '路邊停車費屬不回饋項目' });
-put('水電瓦斯、電信代扣、繳稅、規費', 'bill', { excluded: true, kw: '帳單 稅 電費', exWhy: '代扣繳費與稅費屬不回饋項目' });
-put('悠遊卡、一卡通自動加值', 'bill', { excluded: true, kw: '加值 easycard', exWhy: '儲值卡加值屬不回饋項目' });
-
-put('其他一般店家', 'other', { kw: '一般 其他',
-  note: '不在任何指定通路名單內：一般 0.3%。切 Pay著刷並用台新Pay付款可拿 3.8%，用 LINE Pay 或全盈+Pay 2.3%。' });
-
 // ---------- Categories a user can assign to a store that is not on Taishin's lists ----------
 // Only rules that apply to ANY store of that kind are offered: plan lists such as 大筆刷 or 數趣刷 name specific
 // stores, so an unlisted department store or online shop only gets the general 0.3%.
@@ -667,10 +573,10 @@ const OLD_CAT = { restaurant: 'food', drink: 'food', fastfood: 'food', cvs: 'non
 // Tool-made generic entries (not Taishin's own wording), shown without an "官網" label
 const GENERIC = new Set(['一般餐廳（實體店）', '其他手搖飲（未列名品牌）', '海外消費（外幣或海外商家）', '其他一般店家']);
 
-// ---------- Chains on NCCC's small-payment platform list (as of 2026/11/30) ----------
+// ---------- Chains on NCCC's small-payment platform list (as-of date in rules.json) ----------
 // Taishin's non-reward items include purchases at NCCC small-payment merchants. These chains have many
 // branches on that list, so they start as 非回饋店家; the user can change the category if their branch is not listed.
-const NCCC_AS_OF = '2026/11/30';
+const NCCC_AS_OF = R.nccc.asOf;
 function ncccChains(list, group) {
   const tpl = BY_NAME.get('萊爾富');
   for (const [name, n, kw = '', keys] of list) {
@@ -681,19 +587,6 @@ function ncccChains(list, group) {
     MERCHANTS.push(m);
   }
 }
-ncccChains([
-  ['八方雲集', 1545, '鍋貼 水餃'], ['梁社漢排骨', 457, '排骨 便當'], ['晨間廚房', 407, '早餐'], ['Q Burger', 408, '早餐 qburger', ['qburger']],
-  ['必勝客', 332, 'pizza hut 披薩'], ['拉亞漢堡', 171, '早餐'], ['錢都日式涮涮鍋', 121, '火鍋'], ['鬍鬚張', 117, '滷肉飯'], ['Subway', 111, '潛艇堡'],
-  ['弘爺漢堡', 77, '早餐'], ['六扇門時尚湯鍋', 95, '火鍋'], ['漢堡王', 85, 'burger king', ['漢堡王', '台鋼漢堡王']], ['すき家', 83, 'sukiya 牛丼 食其家', ['すき家', 'sukiya']],
-  ['頂呱呱', 37, '炸雞'], ['五花馬水餃館', 31, '水餃'],
-], 'food');
-ncccChains([
-  ['麻古茶坊', 457, 'macu 手搖', ['麻古', 'macu']], ['85度C', 345, '麵包 蛋糕 咖啡'], ['可不可熟成紅茶', 243, 'kebuke 手搖', ['可不可']], ['COMEBUY', 153, '手搖'],
-  ['TEA TOP第一味', 143, 'teatop 手搖', ['teatop', '台灣第一味']], ['烏弄', 84, '手搖'], ['大苑子', 83, '手搖'], ['大茗本位製茶堂', 75, '手搖', ['大茗']],
-  ['萬波', 74, '手搖', ['萬波']], ['鶴茶樓', 66, '手搖'], ['珍煮丹', 64, '手搖'], ['先喝道', 55, '手搖'], ['茶聚', 43, '手搖'], ['鮮自然', 42, '手搖'],
-  ['黑沃咖啡', 41, 'black whale hwc 咖啡', ['黑沃', 'hwc黑沃']], ['玉津咖啡', 33, '咖啡'], ['白巷子', 33, '手搖'], ['拎茶', 27, '手搖'], ['迷客夏', 166, 'milksha 手搖', ['迷客夏', 'milksha']],
-], 'drink');
-
 // ---------- Built-in brand list (category guessed from general knowledge, NOT from Taishin's terms) ----------
 // Each brand reuses the rules of a generic entry; the guess is shown to the user wherever the brand appears.
 const GUESS_NOTE = '這家店不在台新官網名單內，類別是工具依品牌推測，實際以刷卡簽單上的行業別為準（例如開在百貨裡的分店，簽單可能是百貨）。';
@@ -707,40 +600,23 @@ function alias(list, templateName, group) {
     MERCHANTS.push(m);
   }
 }
-alias([
-  ['鼎泰豐', 'din tai fung 小籠包'], ['欣葉'], ['瓦城', '泰式'], ['非常泰', '泰式'], ['大心', '泰式麵'], ['1010湘', '湘菜'], ['開飯川食堂', '川菜'],
-  ['王品牛排'], ['西堤', 'tasty 牛排'], ['陶板屋'], ['原燒', '燒肉'], ['聚北海道鍋物', '火鍋'], ['夏慕尼', '鐵板燒'], ['藝奇', '日式'], ['石二鍋', '火鍋'], ['青花驕', '火鍋'],
-  ['饗食天堂', '吃到飽 buffet'], ['果然匯', '吃到飽'], ['旭集', '吃到飽'], ['築間', '火鍋'], ['輕井澤', '火鍋'], ['老四川', '火鍋'], ['馬辣', '火鍋'], ['肉多多', '火鍋'],
-  ['鬍鬚張', '滷肉飯'], ['八方雲集', '鍋貼 水餃'], ['四海遊龍', '鍋貼'], ['爭鮮', '壽司'], ['藏壽司', 'kura 壽司'], ['壽司郎', 'sushiro 壽司'], ['定食8', '日式'],
-  ['添好運', '港式 點心'], ['點點心', '港式'], ['春水堂', '珍奶 茶館'], ['樂雅樂', 'royal host'], ['貴族世家', '牛排'], ['我家牛排', '牛排'], ['孫東寶', '牛排'],
-  ['金色三麥', '啤酒 餐廳'], ['胡同燒肉', '燒肉'], ['乾杯燒肉', '燒肉'], ['一蘭拉麵', 'ichiran 拉麵'], ['一風堂', 'ippudo 拉麵'], ['屯京拉麵', '拉麵'], ['麵屋武藏', '拉麵'],
-  ['大戶屋', 'ootoya 日式'], ['吉野家', 'yoshinoya 牛丼'], ['すき家', 'sukiya 牛丼 食其家'], ['丸龜製麵', 'marugame 烏龍麵'], ['三媽臭臭鍋', '火鍋'], ['涓豆腐', '韓式'],
-], '一般餐廳（實體店）', 'food');
-alias([
-  ['摩斯漢堡', 'mos burger'], ['漢堡王', 'burger king'], ['頂呱呱', '炸雞'], ['拿坡里', '披薩 炸雞'], ['21世紀風味館', '炸雞'], ['Subway', '潛艇堡'],
-  ['達美樂', "domino's 披薩"], ['必勝客', 'pizza hut 披薩'], ['胖老爹', '炸雞'],
-], '一般餐廳（實體店）', 'food');
-alias([
-  ['清心福全'], ['迷客夏', 'milksha'], ['可不可熟成紅茶', 'kebuke'], ['CoCo都可', 'coco'], ['大苑子'], ['鶴茶樓'], ['麻古茶坊', 'macu'], ['一沐日'], ['珍煮丹'],
-  ['春陽茶事'], ['老賴茶棧'], ['再睡5分鐘'], ['先喝道'], ['康青龍'], ['天仁茗茶'], ['日出茶太', 'chatime'], ['TEA TOP第一味', 'teatop'], ['茶湯會'], ['吃茶三千'], ['萬波'],
-  ['星巴克', 'starbucks 咖啡'], ['路易莎', 'louisa 咖啡'], ['cama café', 'cama 咖啡'], ['伯朗咖啡', 'mr brown 咖啡'], ['丹堤咖啡', 'dante 咖啡'], ['黑沃咖啡', 'black whale 咖啡'], ['怡客咖啡', 'ikari 咖啡'],
-], '其他手搖飲（未列名品牌）', 'drink');
-alias([
-  ['無印良品', 'muji'], ['大創', 'daiso 百元'], ['小北百貨'], ['迪卡儂', 'decathlon 運動'], ['誠品書店', 'eslite 書店'], ['金石堂', '書店'],
-  ['85度C', '麵包 蛋糕 咖啡'], ['寶島眼鏡', '眼鏡'], ['光南大批發'], ['威秀影城', '電影 vieshow'], ['秀泰影城', '電影 showtime'],
-  ['樂天市場', 'rakuten 網購'], ['Yahoo購物中心', 'yahoo 網購'], ['露天拍賣', 'ruten 網購'], ['friDay購物', 'friday 網購'],
-], '其他一般店家');
-// Taishin's terms name 水巷茶弄 as a chain drink shop paid through the NCCC small-payment service (no reward)
-put('水巷茶弄', 'drink', { excluded: true, kw: '手搖 飲料', exWhy: '官網舉例：透過聯合信用卡中心小額支付收款的連鎖飲料店不回饋' });
+// Build the store list from rules.json, block by block in file order (order matters: a guessed brand is
+// skipped when an earlier block already defined that name)
+for (const b of R.blocks) {
+  if (b.type === 'stores') {
+    for (const { names, group, ...patch } of b.items) {
+      if (patch.note) patch.note = patch.note.replace('{chill}', R.texts.chill);
+      put(names.join('|'), group, patch);
+    }
+  } else if (b.type === 'ncccChains') ncccChains(b.items, b.group);
+  else if (b.type === 'guesses') alias(b.items, b.template, b.group);
+}
 
 const QUICK = ['7-11', '全家', '萊爾富', '一般餐廳（實體店）', '50嵐', '其他手搖飲（未列名品牌）', '新光三越', 'momo', '蝦皮', 'Uber Eats'];
 
 // Weekday national holidays: long-weekend periods listed on Taishin's official page (weekends are always holidays)
-const HOLIDAY_RANGES = [
-  ['2026-09-25', '2026-09-28'], ['2026-10-09', '2026-10-11'], ['2026-10-24', '2026-10-26'], ['2026-12-25', '2026-12-27'], ['2027-01-01', '2027-01-03'],
-  ['2027-02-06', '2027-02-12'], ['2027-02-27', '2027-03-01'], ['2027-04-03', '2027-04-06'], ['2027-05-01', '2027-05-03'],
-];
-const HOLIDAY_KNOWN_UNTIL = '2027-05-03';
+const HOLIDAY_RANGES = R.holidays.ranges;
+const HOLIDAY_KNOWN_UNTIL = R.holidays.knownUntil;
 const WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
 function dayInfo(ds) {
   const wd = new Date(ds + 'T00:00:00').getDay();
@@ -758,7 +634,7 @@ const points = (amt, rate) => Math.floor((amt * permille(rate)) / 1000); // per-
 function evaluate(m, pay, plan, ctx) {
   const c = [];
   // LEVEL 1 (no auto-debit): every switch-plan bonus is capped at 1.3%
-  const lv = r => (ctx.lv2 ? r : Math.min(r, 1.3));
+  const lv = r => (ctx.lv2 ? r : Math.min(r, RATES.level1Cap));
   if (m.excluded) {
     const ex = m.except && m.except[plan] && m.except[plan][pay];
     if (ex) c.push({ rate: lv(ex), sure: true, why: `${PLAN_NAME[plan]}：用台新Pay付款例外可回饋` });
@@ -766,9 +642,9 @@ function evaluate(m, pay, plan, ctx) {
     return pick(c);
   }
   // Base reward
-  if (m.base && !m.basePays.includes(pay)) c.push({ rate: 0.3, sure: true, why: '一般消費 0.3%（此付款方式不適用保費 1.3%）' });
+  if (m.base && !m.basePays.includes(pay)) c.push({ rate: RATES.base, sure: true, why: `一般消費 ${RATES.base}%（此付款方式不適用保費 1.3%）` });
   else if (m.base) c.push({ rate: m.base, sure: true, why: m.baseWhy });
-  else c.push({ rate: 0.3, sure: true, why: '一般消費 0.3%' });
+  else c.push({ rate: RATES.base, sure: true, why: `一般消費 ${RATES.base}%` });
 
   // Designated channel of the selected plan
   const sureRate = m.plans[plan], maybeRate = m.maybe[plan];
@@ -785,12 +661,12 @@ function evaluate(m, pay, plan, ctx) {
   }
   // Pay著刷 applies to any merchant by payment method
   if (plan === 'pay') {
-    if (['tspay', 'twqr', 'tspayplus'].includes(pay)) c.push({ rate: lv(3.8), sure: true, why: 'Pay著刷：台新Pay 付款' });
-    if (['linepay', 'plus'].includes(pay) && !m.overseas) c.push({ rate: lv(2.3), sure: true, why: `Pay著刷：${PAY_NAME[pay]} 付款` });
+    if (['tspay', 'twqr', 'tspayplus'].includes(pay)) c.push({ rate: lv(RATES.payTaishin), sure: true, why: 'Pay著刷：台新Pay 付款' });
+    if (['linepay', 'plus'].includes(pay) && !m.overseas) c.push({ rate: lv(RATES.payWallet), sure: true, why: `Pay著刷：${PAY_NAME[pay]} 付款` });
   }
   // 假日刷 applies to any merchant on weekends and national holidays
   if (plan === 'holiday' && ctx.holiday && pay !== 'other' && !m.noHoliday) {
-    c.push({ rate: lv(2), sure: true, why: '假日刷：假日不限通路' });
+    c.push({ rate: lv(RATES.holiday), sure: true, why: '假日刷：假日不限通路' });
   }
   return pick(c);
 }
@@ -802,13 +678,13 @@ function pick(c) {
 const couponApplies = (m, pay, ctx) => ctx.lp && ctx.lv2 && pay === 'linepay' && !m.excluded && !m.overseas;
 function couponBonus(m, pay, amt, ctx) {
   if (!couponApplies(m, pay, ctx)) return 0;
-  return points(amt, 1.5);
+  return points(amt, RATES.coupon);
 }
 
 // Benefit period, plan windows and coupon months
-const PERIOD = { start: '2026-07-01', end: '2027-12-31' };
-const planOpen = (plan, ds) => plan !== 'chill' || (ds >= '2026-07-08' && ds <= '2026-12-31');
-const couponMonth = ds => ds >= '2026-07-01' && ds <= '2026-12-31';
+const PERIOD = R.period;
+const planOpen = (plan, ds) => !PLAN_OPEN[plan] || (ds >= PLAN_OPEN[plan][0] && ds <= PLAN_OPEN[plan][1]);
+const couponMonth = ds => ds >= R.coupon.start && ds <= R.coupon.end;
 
 const CUSTOM_NOTE = '這家店的類別是你設定的，實際回饋以刷卡簽單上的行業別為準。';
 function getM(name) {
@@ -1391,33 +1267,40 @@ fetch('nccc.json')
   .then(d => {
     if (!d || !Array.isArray(d.names) || !Array.isArray(d.n)) return;
     NCCC = { asOf: d.asOf, names: d.names, n: d.n, low: d.names.map(ncNorm) };
+    // The static text is a fallback for crawlers; show the list's own date and branch count
+    if (d.asOf) $('ncccAsOf').textContent = d.asOf;
+    if (d.branches) $('ncccBranches').textContent = d.branches.toLocaleString('en-US');
     renderAll();
     if (lookupMerchant) renderMatrix(lookupMerchant);
   })
   .catch(() => {});
 
+$('rulesDate').textContent = R.checked;
 lookupMerchant = BY_NAME.get('一般餐廳（實體店）');
 renderAll();
 
 // ---------- Update check ----------
-// The page cannot read Taishin's site itself (the browser blocks it), so this only checks whether
-// a newer version of this tool, with updated rules, has been published next to it (version.json).
-const APP_VERSION = '2026.12.06-2';
+// The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
+// version of this tool (version.json) or newer rules (rules.json) have been published next to it.
+const APP_VERSION = '2026.12.06-3';
 $('updBtn').addEventListener('click', async () => {
   const msg = $('updMsg'), btn = $('updBtn');
   msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
   try {
-    const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error(res.status);
-    const v = await res.json();
-    if (v.version === APP_VERSION) {
-      msg.textContent = `已是最新版本（規則抓取日 ${v.rules}）`;
+    const [res, rr] = await Promise.all([
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' }),
+      fetch('rules.json?t=' + Date.now(), { cache: 'no-store' }),
+    ]);
+    if (!res.ok || !rr.ok) throw new Error(res.status + '/' + rr.status);
+    const v = await res.json(), nr = await rr.json();
+    if (v.version === APP_VERSION && nr.version === R.version) {
+      msg.textContent = `已是最新版本（規則抓取日 ${R.checked}）`;
     } else {
-      msg.textContent = `有新版本（規則抓取日 ${v.rules}）`;
+      msg.textContent = `有新版本（規則抓取日 ${nr.checked}）`;
       const go = document.createElement('button');
       go.type = 'button'; go.className = 'linkbtn'; go.textContent = '立即更新';
       // A new query string skips the browser's cached copy of the page; saved records are kept
-      go.addEventListener('click', () => location.replace(location.pathname + '?v=' + encodeURIComponent(v.version)));
+      go.addEventListener('click', () => location.replace(location.pathname + '?v=' + encodeURIComponent(v.version + '_' + nr.version)));
       msg.append(go);
     }
   } catch (e) {
@@ -1426,6 +1309,7 @@ $('updBtn').addEventListener('click', async () => {
     btn.disabled = false;
   }
 });
+})();
 </script>
 
 </body>
