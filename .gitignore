@@ -1,2 +1,13 @@
-# macOS Finder metadata
-.DS_Store
+# Whitelist: only files listed here are published
+*
+!.gitignore
+!index.html
+!README.md
+!version.json
+!nccc.json
+!sitemap.xml
+!og.png
+!fonts/
+!fonts/**
+!google70ca9c3d4b1f318e.html
+!51db1860b90abc9e05af373cd327321b.txt
