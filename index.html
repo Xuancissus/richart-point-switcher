@@ -1282,7 +1282,7 @@ renderAll();
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
 // version of this tool (version.json) or newer rules (rules.json) have been published next to it.
-const APP_VERSION = '2026.12.07-1';
+const APP_VERSION = '1.1.1';
 $('updBtn').addEventListener('click', async () => {
   const msg = $('updMsg'), btn = $('updBtn');
   msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
