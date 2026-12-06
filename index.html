@@ -1066,7 +1066,7 @@ function makeSearch(input, box, onPick, opts = {}) {
       : `<p class="nohit">找不到相符的店家${opts.manual ? '。按「加入」會用你輸入的名稱新增，再到清單裡選類別' : ''}。</p>`;
     // Also say when NCCC's small-payment list has branches starting with what was typed
     const hits = res.some(m => m.nccc || m.excluded) ? [] : ncccHits(q);
-    if (hits.length) box.innerHTML += `<p class="nohit">聯卡小額名單（${NCCC.asOf}）有 ${ncccBranches(hits)} 間以「${esc(q)}」開頭的分店，這些分店不回饋。例如：${esc(hits.slice(0, 3).map(i => NCCC.names[i]).join('、'))}</p>`;
+    if (hits.length) box.innerHTML += `<p class="nohit">聯卡小額名單（${esc(NCCC.asOf)}）有 ${ncccBranches(hits)} 間以「${esc(q)}」開頭的分店，這些分店不回饋。例如：${esc(hits.slice(0, 3).map(i => NCCC.names[i]).join('、'))}</p>`;
     box.hidden = false;
   };
   input.addEventListener('input', () => { delete input.dataset.pick; show(); });
@@ -1282,7 +1282,7 @@ renderAll();
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
 // version of this tool (version.json) or newer rules (rules.json) have been published next to it.
-const APP_VERSION = '2026.12.06-3';
+const APP_VERSION = '2026.12.07-1';
 $('updBtn').addEventListener('click', async () => {
   const msg = $('updMsg'), btn = $('updBtn');
   msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
