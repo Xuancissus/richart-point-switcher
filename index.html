@@ -2,6 +2,9 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<!-- Security: Content Security Policy (GitHub Pages can't send headers, so it's set here).
+     Everything this page loads comes from its own site. Add a host here before using an outside service. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="台新 Richart 卡回饋試算：記錄今天的消費，算出今天切換哪個權益方案回饋最多，附 7+1 方案回饋率總覽與常見問題。個人工具，非台新銀行官方服務。">
 <meta name="referrer" content="no-referrer">
@@ -34,7 +37,7 @@
   "operatingSystem": "Any (web browser)",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
-  "dateModified": "2026-12-06"
+  "dateModified": "2026-12-14"
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23D70C18'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -1282,7 +1285,7 @@ renderAll();
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
 // version of this tool (version.json) or newer rules (rules.json) have been published next to it.
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 $('updBtn').addEventListener('click', async () => {
   const msg = $('updMsg'), btn = $('updBtn');
   msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
