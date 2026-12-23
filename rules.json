@@ -1,16 +1,27 @@
 {
  "_about": "台新 Richart 卡權益規則資料（權益聰明切讀取）。改完要把 version 換成新字串，checked 改成確認日期。",
- "version": "2026.12.06-1",
- "checked": "2026/12/5",
+ "version": "2026.12.23-1",
+ "checked": "2026/12/23",
  "period": {"start": "2026-07-01", "end": "2027-12-31"},
  "rates": {"base": 0.3, "level1Cap": 1.3, "payTaishin": 3.8, "payWallet": 2.3, "holiday": 2, "coupon": 1.5},
- "coupon": {"start": "2026-07-01", "end": "2026-12-31"},
+ "coupon": {"start": "2026-07-01", "end": "2026-12-31", "cap": 500, "later": [{"start": "2027-01-01", "end": "2027-03-31", "rate": 0.7, "cap": 300}]},
  "channelPay": {"card": "yes", "tspay": "yes", "twqr": "yes", "tspayplus": "yes", "linepay": "no", "plus": "no", "other": "no"},
- "texts": {"chill": "Chill刷限獨立店或官網；在百貨、momo、外送平台購買不算，透過 Uber Eats 或蝦皮只有 3.3%。Chill刷開放切換到 2026/12/31。"},
+ "texts": {"chill": "Chill刷限獨立店或官網；在百貨、momo、外送平台購買不算，透過 Uber Eats 或蝦皮只有 3.3%。Chill刷開放切換到 2027/3/31，2027/1/1 起換成新的通路名單。"},
  "nccc": {"asOf": "2026/11/30"},
  "holidays": {"ranges": [["2026-09-25", "2026-09-28"], ["2026-10-09", "2026-10-11"], ["2026-10-24", "2026-10-26"], ["2026-12-25", "2026-12-27"], ["2027-01-01", "2027-01-03"], ["2027-02-06", "2027-02-12"], ["2027-02-27", "2027-03-01"], ["2027-04-03", "2027-04-06"], ["2027-05-01", "2027-05-03"]], "knownUntil": "2027-05-03"},
+ "renamed": {"可不可熟成紅茶": "可不可熟成茶行"},
+ "chillSeasons": [
+  {"start": "2027-01-01", "end": "2027-03-31", "rates": {
+    "10": ["詹記麻辣火鍋", "萬客什鍋", "海底撈", "屋馬燒肉", "茶六燒肉堂", "新村站著吃", "燒肉政宗", "碳佐麻里", "雞湯大叔", "gonna共樂遊", "BRUN 不然", "The Antipodean", "貳樓", "樂子 the Diner", "Fake Sober", "Draft Land", "臺虎精釀", "ABV系列", "Bar TCRC", "Bar Home", "Phowa", "MOONROCK", "台灣代駕", "Motodomo 愛車管家", "50嵐", "得正", "五桐號", "龜記", "UG TEA", "叮哥茶飲", "可不可熟成茶行", "一沐日", "大茗本位製茶堂", "青山", "季緣", "路易莎", "CAFE!N", "%Arabica", "COMPOSE COFFEE", "万茶川", "平安京茶事", "Aki Matcha Bar", "Orii Matcha", "Naka Matcha", "壽司郎", "藏壽司", "起家雞", "bb.q CHICKEN", "橋村炸雞", "The Slice Shop"],
+    "5": ["WEVERSE", "K-MONSTAR", "微樂客", "五大唱片", "仙女樹", "FANME", "NOL", "巴哈姆特", "BOOK WALKER", "Animate", "樂天KOBO", "Readmoo讀墨", "Netflix", "Disney+", "愛爾達", "寵物公園", "魚中魚寵物水族", "東森寵物雲", "汪喵星球", "怪獸部落", "寵物好事", "寵物樂園", "好好生醫", "POPCARE好在乎", "營養師輕食", "VITABOX", "MYPROTEIN", "UrMart優馬選品", "Anytime Fitness", "健身工廠", "World Gym", "超核心 Hypercore", "KX PILATES", "虎鐵健身", "17FIT", "Adidas", "New Balance", "Nike", "lululemon", "Pinkoi", "HAY", "瑪黑家居", "眠豆腐", "UR LIVING"],
+    "3.3": ["DJI", "Insta360", "蝦皮", "酷澎", "Uber Eats"]},
+   "food": ["茶之魔手", "八曜和茶"],
+   "offNote": "2027/1/1 起不在 Chill刷名單上。",
+   "ncccKeys": {"可不可熟成茶行": "可不可"},
+   "notes": {"可不可熟成茶行": "原名「可不可熟成紅茶」，2026 年 3 月改名。"}}
+ ],
  "plans": [
-  {"id": "chill", "name": "Chill刷", "open": ["2026-07-08", "2026-12-31"]},
+  {"id": "chill", "name": "Chill刷", "open": ["2026-07-08", "2027-03-31"]},
   {"id": "pay", "name": "Pay著刷"},
   {"id": "daily", "name": "天天刷"},
   {"id": "big", "name": "大筆刷"},
@@ -33,6 +44,7 @@
     {"names": ["詹記麻辣火鍋", "萬客什鍋", "海底撈", "屋馬燒肉", "茶六燒肉堂", "新村站著吃", "燒肉政宗", "碳佐麻里", "雞湯大叔", "gonna共樂遊", "BRUN 不然", "CAFE ACME", "The Antipodean", "貳樓", "樂子 the Diner"], "group": "food", "plans": {"chill": 10, "food": 3.3}, "kw": "火鍋 燒肉 聚餐 早午餐 餐廳", "note": "{chill}"},
     {"names": ["饗饗 INPARADISE", "NAGOMI"], "group": "food", "plans": {"chill": 5, "food": 3.3}, "kw": "吃到飽 buffet 約會 餐廳", "note": "{chill}"},
     {"names": ["Fake Sober", "Draft Land", "臺虎精釀", "ABV系列", "Bar TCRC", "Bar Home", "Phowa", "MOONROCK"], "group": "food", "plans": {"chill": 10}, "kw": "酒吧 bar 精釀 喝酒", "note": "{chill} 酒吧不算好饗刷。"},
+    {"names": ["台灣代駕", "Motodomo 愛車管家"], "group": "transit", "plans": {"chill": 10}, "kw": "代駕 酒後 洗車", "note": "{chill}"},
     {"names": ["50嵐", "得正", "五桐號", "龜記", "UG TEA", "叮哥茶飲", "CAFE!N", "%Arabica", "COMPOSE COFFEE"], "group": "drink", "plans": {"chill": 10}, "kw": "手搖 飲料 茶 咖啡 珍奶", "note": "{chill} 門市須提供信用卡或 LINE Pay 付款。"},
     {"names": ["茶之魔手", "八曜和茶"], "group": "drink", "plans": {"chill": 10}, "kw": "手搖 飲料 茶", "note": "官網因品牌名稱規範從活動頁下架，但註明仍可正常獲得 Chill刷回饋。"},
     {"names": ["其他手搖飲（未列名品牌）"], "group": "drink", "plans": {"food": 3.3}, "kw": "手搖 飲料 茶 咖啡 珍奶", "note": "不在 Chill刷名單內，比照餐飲算好饗刷。官網寫明透過聯合信用卡中心小額支付收款的連鎖飲料店（如水巷茶弄）不回饋，這類店家實際會是 0 點。"},
@@ -102,7 +114,7 @@
   {"type": "ncccChains", "group": "drink", "items": [
     ["麻古茶坊", 457, "macu 手搖", ["麻古", "macu"]],
     ["85度C", 345, "麵包 蛋糕 咖啡"],
-    ["可不可熟成紅茶", 243, "kebuke 手搖", ["可不可"]],
+    ["可不可熟成茶行", 243, "可不可熟成紅茶 kebuke 手搖", ["可不可"]],
     ["COMEBUY", 153, "手搖"],
     ["TEA TOP第一味", 143, "teatop 手搖", ["teatop", "台灣第一味"]],
     ["烏弄", 84, "手搖"],
@@ -187,7 +199,6 @@
   {"type": "guesses", "template": "其他手搖飲（未列名品牌）", "group": "drink", "items": [
     ["清心福全"],
     ["迷客夏", "milksha"],
-    ["可不可熟成紅茶", "kebuke"],
     ["CoCo都可", "coco"],
     ["大苑子"],
     ["鶴茶樓"],
@@ -229,6 +240,33 @@
     ["Yahoo購物中心", "yahoo 網購"],
     ["露天拍賣", "ruten 網購"],
     ["friDay購物", "friday 網購"]
+  ]},
+  {"type": "guesses", "template": "一般餐廳（實體店）", "group": "food", "items": [
+    ["起家雞", "韓式炸雞"],
+    ["bb.q CHICKEN", "bbq 韓式炸雞"],
+    ["橋村炸雞", "kyochon 韓式炸雞"],
+    ["The Slice Shop", "披薩 pizza"]
+  ]},
+  {"type": "guesses", "template": "其他手搖飲（未列名品牌）", "group": "drink", "items": [
+    ["青山", "青茶專業製作"],
+    ["季緣"],
+    ["万茶川", "萬茶川"],
+    ["平安京茶事", "抹茶"],
+    ["Aki Matcha Bar", "抹茶"],
+    ["Orii Matcha", "抹茶"],
+    ["Naka Matcha", "抹茶"]
+  ]},
+  {"type": "guesses", "template": "其他一般店家", "items": [
+    ["寵物公園", "寵物 毛孩"],
+    ["魚中魚寵物水族", "寵物 毛孩 水族"],
+    ["東森寵物雲", "寵物 毛孩"],
+    ["汪喵星球", "寵物 毛孩"],
+    ["怪獸部落", "寵物 毛孩"],
+    ["寵物好事", "寵物 毛孩"],
+    ["寵物樂園", "寵物 毛孩"],
+    ["HAY", "家具 居家"],
+    ["眠豆腐", "床墊 寢具"],
+    ["UR LIVING", "居家 家具"]
   ]},
   {"type": "stores", "items": [
     {"names": ["水巷茶弄"], "group": "drink", "excluded": true, "kw": "手搖 飲料", "exWhy": "官網舉例：透過聯合信用卡中心小額支付收款的連鎖飲料店不回饋"}

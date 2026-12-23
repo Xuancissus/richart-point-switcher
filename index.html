@@ -37,10 +37,15 @@
   "operatingSystem": "Any (web browser)",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
-  "dateModified": "2026-12-14"
+  "dateModified": "2026-12-23"
 }
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23D70C18'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- Icons: browser tab (favicon), iPhone home screen (apple-touch-icon), Android home screen (manifest) -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="權益聰明切">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Number font is served from this site (no Google Fonts request, so visitors' IPs are not sent to Google).
    IBM Plex Mono, Latin subset, SIL Open Font License 1.1 (fonts/OFL.txt). Chinese uses the device's system font. */
@@ -326,7 +331,8 @@ td.m{color:var(--warn)}
 .guide-body table{min-width:0;font-size:var(--fs-footnote)}
 .guide-body th,.guide-body td{white-space:normal;text-align:left;vertical-align:top}
 .guide-body td:nth-child(2){font-family:var(--font-num);white-space:nowrap;color:var(--label)}
-.guide-body .plans td:first-child,.guide-body thead th{white-space:nowrap}
+.guide-body .plans td:first-child,.guide-body .changes td:first-child,.guide-body thead th{white-space:nowrap}
+.guide-body .changes td:nth-child(2){font-family:inherit;white-space:normal}
 .guide-body .src{font-size:var(--fs-caption)}
 
 /* Notes */
@@ -341,7 +347,7 @@ td.m{color:var(--warn)}
 </head>
 <body>
 <header class="banner"><div class="banner-in">
-  <p class="eyebrow">台新 Richart 卡 · 規則確認日 <span id="rulesDate">2026/12/5</span></p>
+  <p class="eyebrow">台新 Richart 卡 · 規則確認日 <span id="rulesDate">2026/12/23</span></p>
   <h1>權益聰明切</h1>
   <p class="banner-note">個人試算工具，非台新銀行官方服務。本頁不會要求帳號、密碼或卡號，記錄只存在你的瀏覽器。</p>
   <button type="button" class="linkbtn" id="updBtn">檢查更新</button>
@@ -423,7 +429,7 @@ td.m{color:var(--warn)}
           <div class="matrix-wrap"><table class="plans">
             <thead><tr><th>方案</th><th>最高回饋</th><th>條件</th></tr></thead>
             <tbody>
-              <tr><td>Chill刷</td><td>10%</td><td>官網指定通路（部分通路 5% 或 3.3%）；只開放切換到 2026/12/31</td></tr>
+              <tr><td>Chill刷</td><td>10%</td><td>官網指定通路（部分通路 5% 或 3.3%）；開放切換到 2027/3/31，2027/1/1 起換新名單</td></tr>
               <tr><td>Pay著刷</td><td>3.8%</td><td>用台新Pay（含 TWQR、台新Pay+）付款；LINE Pay、全盈+Pay 付款 2.3%</td></tr>
               <tr><td>天天刷</td><td>3.3%</td><td>官網指定通路；7-11、全家用台新Pay 付款 3.3%</td></tr>
               <tr><td>大筆刷</td><td>3.3%</td><td>官網指定通路</td></tr>
@@ -453,7 +459,23 @@ td.m{color:var(--warn)}
         </div>
         <div>
           <h3>Chill刷什麼時候結束？</h3>
-          <p>Chill刷只在 2026/7/8–2026/12/31 開放切換。Richart 卡整體權益期間是 2026/7/1–2027/12/31。</p>
+          <p>目前公告到 2027/3/31。原本的 Chill刷到 2026/12/31 為止，2027/1/1 起由 Chill刷 2.0 接續，通路名單也換新。Richart 卡整體權益期間是 2026/7/1–2027/12/31。</p>
+        </div>
+        <div>
+          <h3>2027 年 Chill刷 2.0 改了什麼？</h3>
+          <p>最高回饋一樣是 10%，但能拿回饋的店家不同，期間是 2027/1/1–2027/3/31：</p>
+          <div class="matrix-wrap"><table class="changes">
+            <thead><tr><th>變動</th><th>店家</th></tr></thead>
+            <tbody>
+              <tr><td>新增 10%</td><td>壽司郎、藏壽司、起家雞、bb.q CHICKEN、橋村炸雞、The Slice Shop、路易莎、一沐日、可不可熟成茶行、大茗本位製茶堂、青山、季緣、万茶川、平安京茶事、Aki Matcha Bar、Orii Matcha、Naka Matcha</td></tr>
+              <tr><td>新增 5%</td><td>寵物公園、魚中魚、東森寵物雲、汪喵星球、怪獸部落、寵物好事、寵物樂園、瑪黑家居、HAY、眠豆腐、UR LIVING</td></tr>
+              <tr><td>不再列入</td><td>饗饗、NAGOMI、CAFE ACME、Apple 直營、Studio A、GoPro、淘寶、PUMA、Onitsuka Tiger、HOKA、Salomon</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <h3>Richart 卡綁 LINE Pay 有多少回饋？</h3>
+          <p>切 Pay著刷有 2.3%。每月另外領 LINE Pay 加碼券可以再加：2026 年 12 月以前加 1.5%（每月上限 500 點），2027 年 1–3 月加 0.7%（每月上限 300 點），合計最高 3%。加碼券限量，還要設定台新帳戶自動扣繳，並綁定台新銀行 LINE 官方帳號個人化服務。四大超商等不回饋項目除外。</p>
         </div>
         <div>
           <h3>手搖飲、咖啡要切哪個方案？</h3>
@@ -463,22 +485,22 @@ td.m{color:var(--warn)}
           <h3>我的資料會被上傳嗎？</h3>
           <p>不會。消費紀錄只存在你這台裝置的瀏覽器，本頁不會要求帳號、密碼或卡號，也沒有追蹤或分析程式。</p>
         </div>
-        <p class="src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁，2026/12/5 確認。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
+        <p class="src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁，2026/12/23 確認。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
       </div>
     </details>
 
     <section id="notes">
       <h2>規則來源與計算假設</h2>
       <ul>
-        <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，2026/10/23 抓取，2026/12/5 再次確認。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2026/12/31。</li>
-        <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 <span id="ncccAsOf">2026/11/30</span>，共 <span id="ncccBranches">19,794</span> 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE 有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
+        <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，2026/10/23 抓取，2026/12/23 再次確認。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2027/3/31，工具會依日期套用 2026 年或 2027 年的通路名單。</li>
+        <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 <span id="ncccAsOf">2026/11/30</span>，共 <span id="ncccBranches">19,794</span> 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE，以及 2027 年新增的可不可熟成茶行、大茗本位製茶堂、青山、季緣、寵物好事，有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
         <li>勾選「已設定自動扣繳」時以 LEVEL 2 計算（設定後次期帳單結帳才生效）；不勾選時以 LEVEL 1 計算，所有方案的加碼最高 1.3%，LINE Pay 加碼券也不適用。保費 1.3% 與一般消費 0.3% 不受影響。</li>
         <li>付款方式「信用卡」包含實體卡、線上刷卡號、Apple Pay、Google 錢包、Samsung Pay；「TWQR」是用台新Pay掃台灣Pay QR Code；「台新Pay+」是日韓海外支付；「其他」是街口、全支付、OPEN錢包、百貨自家錢包等。</li>
         <li>點數逐筆計算、小數點後無條件捨去，所以小額消費可能是 0 點。</li>
         <li>官網沒寫清楚的情況，依你的決定（2026/10/23）計算：用台新Pay TWQR 或台新Pay+ 付款時，同時算店家所屬方案（例如 Chill刷名單店家 10%）和 Pay著刷；街口、全支付等其他支付綁卡，以及用 LINE Pay 等方式付保費，算一般 0.3% 和付款方式適用的方案（例如 LINE Pay 在 Pay著刷 2.3%）。</li>
-        <li>每期帳單可加碼的消費額上限是「永久額度 + 30 萬」；LINE Pay 加碼券每月上限 500 點。工具沒有追蹤這兩個上限。</li>
+        <li>每期帳單可加碼的消費額上限是「永久額度 + 30 萬」；LINE Pay 加碼券每月上限 500 點（2027 年 1–3 月是 300 點）。工具沒有追蹤這兩個上限。</li>
         <li>假日刷：週六、週日自動算假日。平日的國定假日取自台新官網列出的連續假期表（2026/9/25 至 2027/5/3）；超過這個日期只判斷週末，屆時需要更新假期表。</li>
-        <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷只在 2026/7/8–12/31 開放；LINE Pay 加碼券只在 2026/7–12 月，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">台新官網活動頁</a>，2026/12/5 查詢）。</li>
+        <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷在 2026/7/8–2027/3/31 開放；LINE Pay 加碼券 2026/7–12 月加 1.5%、2027/1–3 月加 0.7%，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">2026 年活動頁</a>；2027 年的辦法寫在官網權益頁）。</li>
         <li>實際是否算進指定通路，以刷卡簽單上的商店名稱與行業別為準，不是看發票。</li>
         <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類別是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
         <li>標「自訂」的店家是你設定類別的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「設定 → 我的店家」可以修改或刪除。可選的類別只有對所有店家都適用的規則（餐飲、海外消費、非回饋店家、一般店家）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類別改成「非回饋店家」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
@@ -677,20 +699,44 @@ function pick(c) {
   const best = list => list.reduce((a, b) => (b.rate > a.rate ? b : a), { rate: 0, sure: true, why: '沒有回饋' });
   return { sure: best(c.filter(x => x.sure)), opt: best(c) };
 }
-// LINE Pay coupon bonus (7–12/2026, official promo page checked 2026-12-05): +1.5% for LINE Pay in Taiwan/NTD, any plan, separate floor; requires auto-debit
+// LINE Pay coupon bonus (rate and monthly cap change by period, see rules.json): for LINE Pay in Taiwan/NTD, any plan, separate floor; requires auto-debit
+const COUPONS = [{ start: R.coupon.start, end: R.coupon.end, rate: RATES.coupon, cap: R.coupon.cap }, ...(R.coupon.later || [])];
+const couponOf = ds => COUPONS.find(c => ds >= c.start && ds <= c.end);
 const couponApplies = (m, pay, ctx) => ctx.lp && ctx.lv2 && pay === 'linepay' && !m.excluded && !m.overseas;
 function couponBonus(m, pay, amt, ctx) {
   if (!couponApplies(m, pay, ctx)) return 0;
-  return points(amt, RATES.coupon);
+  return points(amt, couponOf(ctx.date).rate);
 }
 
 // Benefit period, plan windows and coupon months
 const PERIOD = R.period;
 const planOpen = (plan, ds) => !PLAN_OPEN[plan] || (ds >= PLAN_OPEN[plan][0] && ds <= PLAN_OPEN[plan][1]);
-const couponMonth = ds => ds >= R.coupon.start && ds <= R.coupon.end;
+const couponMonth = ds => !!couponOf(ds);
 
 const CUSTOM_NOTE = '這家店的類別是你設定的，實際回饋以刷卡簽單上的行業別為準。';
+// Chill刷 swaps its store list by season (rules.json "chillSeasons"); before the first season the list in each store's own plans applies
+const SEASONS = (R.chillSeasons || []).map(s => ({ ...s,
+  rate: new Map(Object.entries(s.rates).flatMap(([r, names]) => names.map(n => [n, +r]))) }));
+const seasonOf = ds => SEASONS.find(s => ds >= s.start && ds <= s.end);
+// The store as it counts on the viewed date
 function getM(name) {
+  const s = seasonOf(viewDate), rate = s && s.rate.get(name);
+  // On the season's official list: official rules win over a guess, the NCCC default or the user's own category
+  const m = rate ? BY_NAME.get(name) : storeOf(name);
+  if (!s || (!rate && m.plans.chill == null)) return m;
+  const { chill, ...plans } = m.plans;
+  if (rate) {
+    plans.chill = rate;
+    const own = m.guess ? '' : m.note.replace(CHILL_NOTE, '').trim();
+    return { ...m, plans, guess: false, nccc: undefined, excluded: false, exWhy: undefined, ncccKey: (s.ncccKeys || {})[name],
+      note: [CHILL_NOTE, (s.notes || {})[name], own].filter(Boolean).join(' ') };
+  }
+  // Dropped from the list this season
+  if ((s.food || []).includes(name)) return { ...m, plans: { ...plans, food: 3.3 }, note: s.offNote + '比照沒有列名的手搖飲，算好饗刷。' };
+  return { ...m, plans, note: [s.offNote, m.note.replace(CHILL_NOTE, '').trim()].filter(Boolean).join(' ') };
+}
+// The store without seasonal changes
+function storeOf(name) {
   const base = BY_NAME.get(name);
   if (base && !base.guess) return base;                 // Taishin's list or a generic entry: fixed rules
   const c = state.custom[name];
@@ -746,6 +792,12 @@ function load() {
       s.custom = s.custom && typeof s.custom === 'object' ? s.custom : {};
       for (const v of Object.values(s.custom)) if (OLD_CAT[v.cat]) v.cat = OLD_CAT[v.cat];
       s.promoted = Array.isArray(s.promoted) ? s.promoted : [];
+      // Brands that changed their name: move saved records to the new name
+      for (const [was, now] of Object.entries(R.renamed || {})) {
+        for (const i of s.items) if (i.name === was) i.name = now;
+        if (Array.isArray(s.quick)) s.quick = [...new Set(s.quick.map(n => (n === was ? now : n)))];
+        if (s.custom[was]) { s.custom[now] = s.custom[now] || s.custom[was]; delete s.custom[was]; }
+      }
       // A store the user categorised that Taishin has since listed: official rules take over
       for (const n of Object.keys(s.custom)) {
         const b = BY_NAME.get(n);
@@ -804,8 +856,8 @@ function renderToggles() {
   $('lpcoupon').checked = got;
   $('lpText').textContent = cm ? `已領 ${month} 月 LINE Pay 加碼券` : 'LINE Pay 加碼券';
   $('lpSmall').textContent = cm
-    ? 'LINE Pay 付款再加 1.5%，每月上限 500 點。每個月要在 Richart Life App 重新領（限量），還要設定台新帳戶自動扣繳、綁定台新銀行 LINE 官方帳號個人化服務。'
-    : '這個月份沒有加碼券活動（只有 2026 年 7–12 月）。';
+    ? `LINE Pay 付款再加 ${couponOf(viewDate).rate}%，每月上限 ${couponOf(viewDate).cap} 點。每個月要在 Richart Life App 重新領（限量），還要設定台新帳戶自動扣繳、綁定台新銀行 LINE 官方帳號個人化服務。`
+    : '這個月份沒有加碼券活動（目前公告到 2027 年 3 月）。';
   $('setSum').textContent = (state.lv2 ? 'LEVEL 2' : 'LEVEL 1，加碼最高 1.3%') +
     (cm ? `・${month} 月 LINE Pay 券${got ? '已領' : '未領'}` : '');
 }
@@ -965,7 +1017,7 @@ function renderMyStores() {
   $('msPromoted').innerHTML = state.promoted.length
     ? `<div class="notice"><span>${esc(state.promoted.join('、'))} 已列入台新官網名單，改用官方規則。</span><button type="button" class="linkbtn" data-ms="ack">知道了</button></div>` : '';
   $('myStores').innerHTML = names.length ? names.map(n => {
-    const m = getM(n);
+    const m = storeOf(n);
     const opts = CATS.map(c => `<option value="${c.id}"${!m.needsCat && c.id === m.catId ? ' selected' : ''}>${esc(c.label)}</option>`).join('');
     return `<div class="ms-row" data-name="${esc(n)}">
       <span class="ms-name">${esc(n)}<small>${m.created ? '自訂新增' : '改過的推測'}</small></span>
@@ -1001,12 +1053,12 @@ function softRender() {
 
 // ---------- Lookup matrix ----------
 let lookupMerchant = null;
-function renderMatrix(m) {
-  const c = ctx();
+function renderMatrix(picked) {
+  const c = ctx(), m = getM(picked.name);   // look it up again: the date or category may have changed
   const cols = ['card', 'tspay', 'twqr', 'linepay'];
   const rows = PLANS.map(p => cols.map(pay => {
     const r = evaluate(m, pay, planOpen(p.id, c.date) ? p.id : 'none', c);
-    const extra = couponApplies(m, pay, c) ? 1.5 : 0;
+    const extra = couponApplies(m, pay, c) ? couponOf(c.date).rate : 0;
     return { sure: +(r.sure.rate + extra).toFixed(1), opt: +(r.opt.rate + extra).toFixed(1) };
   }));
   // Best (plan, payment) combinations among the given payment methods
@@ -1045,7 +1097,7 @@ function renderMatrix(m) {
       <div class="matrix-wrap"><table>
         <thead><tr><th>方案</th>${cols.map(k => `<th>${esc(PAY_SHORT[k])}</th>`).join('')}</tr></thead>
         <tbody>${body}</tbody></table></div>
-      ${c.lp && c.lv2 ? '<p class="m-note">LINE Pay 欄已含加碼券 1.5%。</p>' : ''}
+      ${c.lp && c.lv2 ? `<p class="m-note">LINE Pay 欄已含加碼券 ${couponOf(c.date).rate}%。</p>` : ''}
     </details>`;
 }
 let tableOpen = false;
@@ -1258,7 +1310,7 @@ const ncccCount = new Map();
 // Warning for a store that still earns points but has same-name branches on the list
 function ncccWarn(m) {
   if (!NCCC || m.excluded || m.nccc || GENERIC.has(m.name)) return '';
-  const key = shortName(m.name);
+  const key = m.ncccKey || shortName(m.name);
   if (!ncccCount.has(key)) ncccCount.set(key, ncccBranches(ncccHits(key)));
   const n = ncccCount.get(key);
   if (!n) return '';
@@ -1285,7 +1337,7 @@ renderAll();
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
 // version of this tool (version.json) or newer rules (rules.json) have been published next to it.
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.1.3';
 $('updBtn').addEventListener('click', async () => {
   const msg = $('updMsg'), btn = $('updBtn');
   msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
