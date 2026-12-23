@@ -82,8 +82,8 @@
   --fs-plan:  3.059rem;  /* 52px  recommended plan */
   --fs-total: 1.765rem;  /* 30px  total points */
   --fs-bar:   1.529rem;  /* 26px  answer bar on phones */
-  --fs-title: 1.294rem;  /* 22px  section and sheet titles, points in the list */
-  --fs-name:  1.176rem;  /* 20px  tool name */
+  --fs-title: 1.294rem;  /* 22px  tool name, section and sheet titles, points in the list */
+  --fs-name:  1.176rem;  /* 20px  phone answer bar when several plans tie */
   --fs-head:  1.059rem;  /* 18px  今日消費, points per plan */
   --fs-body:  1rem;      /* 17px */
   --fs-ctl:   max(16px, .941rem);  /* 16px inputs and text buttons (16px keeps iPhone from zooming) */
@@ -142,8 +142,8 @@ input[type=date].f{width:auto;min-width:10.4em}
 /* ---- Banner ---- */
 .hd{background:var(--red);color:var(--on-red);padding:env(safe-area-inset-top,0px) var(--gut) 0}
 .hd-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-2);padding:10px 0 8px}
-.hd svg{height:20px;width:auto}
-.hd h1{font-size:var(--fs-name);line-height:1.3}
+.hd svg{height:22px;width:auto}
+.hd h1{font-size:var(--fs-title);line-height:1.3}
 .hd-sub{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--sp-2);font-size:var(--fs-small);line-height:1.5}
 /* 48px touch area without making the header taller */
 .hd-sub .link{margin:-14px 0;padding:0;font-size:inherit;text-align:left}
@@ -449,7 +449,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
         <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷在 2026/7/8–2027/3/31 開放；LINE Pay 加碼券 2026/7–12 月加 1.5%、2027/1–3 月加 0.7%，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">2026 年活動頁</a>；2027 年的辦法寫在官網權益頁）。</li>
         <li>實際是否算進指定通路，以刷卡簽單上的商店名稱與行業別為準，不是看發票。</li>
         <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類型是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
-        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「今日消費」點「查看」可以改類型。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
+        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「今日消費」點「查看」可以改類型。自己新增的店移除消費後就不再記住，加入常用才會保留。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
       </ul></div></details>
       </div>
       <p class="small src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
@@ -775,6 +775,14 @@ function load() {
   } catch (e) {}
   return null;
 }
+// Stores the user typed in are only kept while they are in today's list or a favourite.
+// Known stores with a changed type stay as the user set them.
+function forgetUnused() {
+  for (const n of Object.keys(state.custom)) {
+    if (!BY_NAME.has(n) && !state.quick.includes(n) && !state.items.some(i => i.name === n)) delete state.custom[n];
+  }
+}
+forgetUnused();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
 // ---------- Rendering ----------
@@ -1203,7 +1211,7 @@ $('barBtn').addEventListener('click', () => openSheet($('verdict'), { from: $('b
 $('lpcoupon').addEventListener('change', e => { state.lpMonths[viewDate.slice(0, 7)] = e.target.checked; renderAll(); });
 $('day').addEventListener('change', e => { if (e.target.value) { viewDate = clampDate(e.target.value); renderAll(); } });
 $('toToday').addEventListener('click', () => { viewDate = clampDate(today()); renderAll(); });
-function clearAll() { state.items = []; state.example = false; state.date = viewDate; openItems.clear(); renderAll(); }
+function clearAll() { state.items = []; forgetUnused(); state.example = false; state.date = viewDate; openItems.clear(); renderAll(); }
 $('clearAll').addEventListener('click', clearAll);
 $('dateNotice').addEventListener('click', e => { if (e.target.closest('[data-act="clear"]')) clearAll(); });
 
@@ -1223,7 +1231,7 @@ $('itemList').addEventListener('click', e => {
   if (act === 'rm') {
     closeSheet(false);
     openItems.delete(id);
-    state.items = state.items.filter(i => i.id !== id);
+    state.items = state.items.filter(i => i.id !== id); forgetUnused();
     if (!state.items.length) state.example = false;
     renderAll();
   }
