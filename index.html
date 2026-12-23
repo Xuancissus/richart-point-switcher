@@ -45,388 +45,369 @@
 <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="權益聰明切">
+<script>document.documentElement.className = 'js'; document.documentElement.dataset.tab = 0;</script>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Number font is served from this site (no Google Fonts request, so visitors' IPs are not sent to Google).
-   IBM Plex Mono, Latin subset, SIL Open Font License 1.1 (fonts/OFL.txt). Chinese uses the device's system font. */
-@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-mono-500.woff2) format("woff2")}
-@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plex-mono-600.woff2) format("woff2")}
-/* 今天切哪個刷 · Design tokens（方向 A：白底帳單）v1.3 · 2026-10-23
-   Every color, size and radius on the page comes from these variables.
-   Color sources: Taishin Bank website CSS (fetched 2026-10-23); values marked "derived" were tuned for contrast. */
-
+   Barlow Bold, Latin subset, SIL Open Font License 1.1 (fonts/OFL-Barlow.txt). Chinese uses the device's system font. */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
+/* 權益聰明切 · Design tokens v2.0 · 2026-12-24
+   Every color, size, radius and motion value on the page comes from these variables.
+   index.html carries a copy of this block; change both together. Light only. */
 :root {
-  /* ---- Color: light only (Taishin's websites have no dark theme, so neither does this tool) ---- */
   color-scheme: light;
-  --bg:         #F2F2F2;  /* page background, input fields (Taishin site gray) */
-  --surface:    #F9F9F9;  /* cards, list rows: light gray instead of white (Taishin site gray) */
-  --label:      #333333;  /* primary text            12.0:1 on surface */
-  --label-2:    #666666;  /* secondary text (derived) 5.45:1 on surface, 5.13:1 on bg */
-  --label-3:    #9B9B9B;  /* icons, disabled only — never body text (2.78:1) */
-  --separator:  #E3E3E3;  /* hairlines, input borders */
-  --tint:       #D70C18;  /* Taishin red: the answer, links  5.04:1 on surface */
-  --tint-fill:  #D70C18;  /* bars and filled marks */
-  --tint-soft:  #FCE8E9;  /* bar track, highlight background (derived) */
-  --on-tint:    #FFFFFF;  /* text on tint-fill        5.31:1 */
-  --warn:       #9A5800;  /* warnings, "unconfirmed rule" (derived) 5.57:1 */
-  --warn-soft:  #FFF4E0;  /* warning background (derived) */
-  --verdict-border: #E3E3E3;  /* verdict card outline (= separator in light) */
-  --verdict-eyebrow: #666666; /* "今天建議切換" label (= label-2) */
-  --pts-pos:    #333333;  /* earned points in the list (= label in light) */
-  --banner-bg:  #D70C18;  /* banner band; white text on it 5.31:1 */
+  /* ---- Color ---- */
+  --bg:         #FFFCF8;  /* page background, bottom sheets */
+  --card:       #FFFFFF;  /* list, cards, input fields */
+  --fill:       #F3F1ED;  /* buttons, selected choice (warm grey) */
+  --fill-line:  #DFDAD1;  /* button outline, section line */
+  --inset:      #FBF9F5;  /* expanded details inside the list */
+  --tab:        #E6E2DC;  /* tab track on phones */
+  --line:       #E8E4DD;  /* hairlines, card outline */
+  --field-line: #CBC5BB;  /* input outline */
+  --tx:         #371C1D;  /* primary text */
+  --tx2:        #6B4544;  /* secondary text */
+  --red:        #D70C18;  /* banner, the answer, first bar. Nothing else */
+  --red-tx:     #C20B16;  /* red text at body size, 加入 */
+  --red-soft:   #FCE8E9;  /* 今天建議 tag */
+  --on-red:     #FFFFFF;
+  --bar:        #EDC8C4;  /* ranking bars from second place down (rose) */
+  --warn:       #6E4000;
+  --warn-soft:  #FFF4E0;
+  --dim:        rgb(40 20 20 / .45);
 
-  /* ---- Type ---- */
-  --font-body: "PingFang TC", "Heiti TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif;
-  --font-num:  "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --fs-title:    1.647rem;  /* 28px  page title, recommended plan */
-  --fs-title2:   1.294rem;  /* 22px  total points */
-  --fs-title3:   1.176rem;  /* 20px  section titles */
-  --fs-body:     1rem;      /* 17px  body text */
-  --fs-callout:  0.941rem;  /* 16px  all inputs, selects, search + suggestions, 今日消費 rows (min 16px: iPhone focus zoom) */
-  --fs-subhead:  0.882rem;  /* 15px  amount, payment, ranking */
-  --fs-footnote: 0.765rem;  /* 13px  details, notes */
-  --fs-caption:  0.706rem;  /* 12px  column headers, eyebrows (minimum size) */
-  --lh-body: 1.65;
-  --lh-tight: 1.25;
+  /* ---- Type (1rem = 17px) ---- */
+  --font: "PingFang TC", "Heiti TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif;
+  --num:  "Barlow", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  --fs-plan:  3.059rem;  /* 52px  recommended plan */
+  --fs-total: 1.765rem;  /* 30px  total points */
+  --fs-bar:   1.529rem;  /* 26px  answer bar on phones */
+  --fs-title: 1.294rem;  /* 22px  section and sheet titles, points in the list */
+  --fs-name:  1.176rem;  /* 20px  tool name */
+  --fs-head:  1.059rem;  /* 18px  今日消費, points per plan */
+  --fs-body:  1rem;      /* 17px */
+  --fs-ctl:   max(16px, .941rem);  /* 16px inputs and text buttons (16px keeps iPhone from zooming) */
+  --fs-note:  .882rem;   /* 15px  notes, labels */
+  --fs-small: .765rem;   /* 13px  smallest text on the page */
 
-  /* ---- Space (4px base) ---- */
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
-
-  /* ---- Shape ---- */
-  --r-card: 12px; --r-control: 10px; --r-bar: 5px; --r-pill: 999px;
-  --hairline: 1px;
-  --tap: 44px;              /* minimum touch target (Apple HIG) */
-  --shadow-pop: 0 6px 20px rgb(0 0 0 / .12);  /* floating lists only */
+  /* ---- Space (4px base), shape, motion ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-10: 40px;
+  --r-ctl: 10px; --r-list: 14px; --r-card: 16px;
+  --tap: 48px;           /* minimum touch target */
+  --t: .25s ease;        /* the one speed for everything that opens, closes or fades */
 }
-
-
-/* ---- Increased contrast (iOS: Settings > Accessibility > Increase Contrast) ---- */
 @media (prefers-contrast: more) {
-  :root { --label: #1A1A1A; --label-2: #555555; --separator: #C7C7C7; --tint: #B20A14; --tint-fill: #B20A14; --banner-bg: #B20A14; }
+  :root { --tx: #241011; --tx2: #4F2F2E; --line: #B9B2A6; --fill-line: #A69E91; --field-line: #857D70; --red: #B20A14; --red-tx: #A00912; --bar: #D99A94; }
 }
 
 /* ---- Base: follow iOS Dynamic Type (text size setting) where supported ---- */
-html { font-size: 17px; }
-@supports (font: -apple-system-body) { html { font: -apple-system-body; } }
-
-/* ===== Components (Layout: phone-first single column; on wide screens the verdict sits on the right beside the list) ===== */
+html{font-size:17px}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-text-size-adjust:100%}
-.wrap{max-width:1080px;margin:0 auto;padding-block:var(--sp-5) 48px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{margin:0;text-wrap:balance;line-height:var(--lh-tight)}
-.load-error{grid-column:1/-1;text-align:center}
-.load-error p{margin:0 0 var(--sp-2)}
-.eyebrow{margin:0;font-size:var(--fs-caption);letter-spacing:.06em;color:var(--label-2)}
-.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+body{--gut:max(16px,calc(50% - 320px),env(safe-area-inset-left,0px));margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);font-size:var(--fs-body);line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+h1,h2,h3{line-height:1.35;font-weight:700}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
-
-/* Banner: full-width red band with white text; the inner wrapper carries the side gutter */
-.banner{background:var(--banner-bg);color:var(--on-tint)}
-.banner-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--sp-3);row-gap:var(--sp-1);align-items:center;
-  padding-top:calc(var(--sp-5) + env(safe-area-inset-top,0px));padding-bottom:var(--sp-5);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.banner .eyebrow{color:var(--on-tint)}
-.banner h1{font-size:var(--fs-title);font-weight:700}
-.banner .eyebrow,.banner h1,.banner .banner-note,.banner .upd-msg{grid-column:1}
-/* Unofficial notice sits in the banner so it is the first thing read (white on red 5.31:1) */
-.banner .banner-note{grid-column:1 / -1;margin:0;font-size:var(--fs-footnote)}
-/* Update check: same text-button style as .linkbtn, in white on the red band */
-.banner .linkbtn{grid-column:2;grid-row:1 / span 2;color:var(--on-tint);text-decoration:underline;text-underline-offset:3px}
-.banner :focus-visible{outline-color:var(--on-tint)}
-.upd-msg{margin:0;font-size:var(--fs-footnote)}
-.upd-msg button{margin-left:var(--sp-2);padding:0;font-size:inherit}
-.banner .sub{margin:0;font-size:var(--fs-subhead);max-width:60ch}
-.dayhead{display:grid;gap:var(--sp-2);margin-bottom:var(--sp-5)}
-.dateline{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-1)}
-.dateline input[type=date]{min-height:var(--tap);border:var(--hairline) solid var(--separator);border-radius:var(--r-control);background:var(--surface);padding:0 var(--sp-3);font-family:var(--font-num);font-size:max(16px,var(--fs-callout));font-variant-numeric:tabular-nums}
-.tag{font-size:var(--fs-caption);padding:var(--sp-1) var(--sp-3);border-radius:var(--r-pill);background:var(--surface);border:var(--hairline) solid var(--separator);color:var(--label-2)}
-.tag.on{background:var(--tint-soft);border-color:transparent;color:var(--tint);font-weight:500}
-.day{margin:0;font-size:var(--fs-footnote);color:var(--warn)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.chev{flex:none;color:var(--label-2)}
-@media (prefers-reduced-motion:no-preference){.chev{transition:transform .15s ease}}
+.note{font-size:var(--fs-note);color:var(--tx2)}
+.small{font-size:var(--fs-small);color:var(--tx2)}
+.num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.line{display:flex;align-items:center;gap:var(--sp-3)}
+.between{justify-content:space-between}
+.chev{flex:none;transition:transform var(--t)}
 
-/* Settings (collapsed by default) */
-#settings{grid-area:settings;padding:0}
-#guide{grid-area:guide;padding:0}
-#settings summary,#guide summary{display:flex;justify-content:space-between;gap:var(--sp-3);align-items:center;min-height:52px;padding:var(--sp-2) var(--sp-4);cursor:pointer;list-style:none;flex-wrap:wrap}
-#settings summary::-webkit-details-marker,#guide summary::-webkit-details-marker{display:none}
-#settings summary h2,#guide summary h2{font-size:var(--fs-body);display:flex;gap:var(--sp-2);align-items:center}
-#settings[open] summary .chev,#guide[open] summary .chev{transform:rotate(90deg)}
-.set-sum{font-size:var(--fs-footnote);color:var(--label-2)}
-.set-body{display:grid;gap:var(--sp-4);padding:0 var(--sp-4) var(--sp-4)}
-.opt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 var(--sp-1);align-items:start;cursor:pointer;min-height:var(--tap)}
-.opt input{accent-color:var(--tint);width:22px;height:22px;margin:2px 0 0}
-.opt small{grid-column:2;color:var(--label-2);font-size:var(--fs-footnote)}
-.opt input:disabled~span{color:var(--label-2)}
+/* ---- Buttons: filled (.btn), outlined red for 加入 only (.go), underlined text (.link) ---- */
+.btn,.go{min-width:var(--tap);min-height:var(--tap);padding:0 14px;border-radius:var(--r-ctl);white-space:nowrap;flex:none}
+.btn{border:1px solid var(--fill-line);background:var(--fill)}
+.go{border:1.5px solid var(--red);background:var(--card);color:var(--red-tx);font-weight:600}
+.btn:disabled{color:var(--tx2);cursor:default}
+.link{flex:none;min-width:var(--tap);min-height:var(--tap);padding:0 6px;border:0;background:none;font-size:var(--fs-ctl);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.btn,.go,.link{transition:background-color var(--t),border-color var(--t),color var(--t)}
+@media (hover:hover){.btn:hover{background:var(--tab)}.go:hover{background:var(--red-soft)}}
 
-.grid{display:grid;gap:var(--sp-5);grid-template-areas:"items" "verdict" "lookup" "settings" "guide" "notes"}
-@media (min-width:880px){
-  .grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"items verdict" "lookup verdict" "settings verdict" "guide verdict" "notes .";align-items:start}
+/* ---- Fields ---- */
+.f{min-height:var(--tap);width:100%;min-width:0;border:1px solid var(--field-line);border-radius:var(--r-ctl);background:var(--card);padding:0 14px;font-size:var(--fs-ctl);-webkit-appearance:none;appearance:none}
+.f::placeholder{color:var(--tx2);opacity:1}
+select.f{padding-right:32px;text-overflow:ellipsis;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23371C1D' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-right:-6px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' stroke='%236B4544' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+input[type=date].f{width:auto;min-width:10.4em}
+.money{display:flex;align-items:center;gap:4px;cursor:text}
+.money input{flex:1;width:100%;min-width:0;height:46px;border:0;padding:0;background:none;outline:0;font-family:var(--num);font-weight:700;font-size:var(--fs-ctl)}
+.money input::placeholder{color:var(--tx2);opacity:1}
+.money:focus-within{outline:2px solid var(--tx);outline-offset:2px}
+
+/* ---- Banner ---- */
+.hd{background:var(--red);color:var(--on-red);padding:env(safe-area-inset-top,0px) var(--gut) 0}
+.hd-in{display:flex;align-items:center;min-height:var(--tap)}
+.hd svg{height:20px;width:auto;margin-right:var(--sp-2);flex:none}
+.hd h1{font-size:var(--fs-name)}
+.hd small{font-size:var(--fs-note);margin-left:10px}
+.hd .link{margin-left:auto}
+.hd :focus-visible{outline-color:var(--on-red);outline-offset:-3px}
+
+/* ---- Tabs (phones only) ---- */
+.seg{display:flex;margin:var(--sp-5) var(--gut) var(--sp-3);padding:3px;background:var(--tab);border-radius:12px}
+.seg button{flex:1;min-height:var(--tap);border:0;border-radius:9px;background:transparent;transition:background-color var(--t)}
+.seg [aria-current]{background:var(--card);font-weight:700}
+
+/* ---- Page ---- */
+.main{padding:0 var(--gut) calc(40px + env(safe-area-inset-bottom,0px))}
+.main>section>h2{font-size:var(--fs-title);margin-bottom:var(--sp-3)}
+.rule{border:0;border-top:1px solid var(--fill-line);margin:var(--sp-3) 0 var(--sp-2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-list)}
+.day-info{font-size:var(--fs-note);color:var(--warn);margin-top:var(--sp-2)}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:6px 6px 6px 12px;margin-bottom:var(--sp-2);border-radius:var(--r-ctl);background:var(--warn-soft);color:var(--warn);font-size:var(--fs-note)}
+.warn{padding:10px 12px;border-radius:var(--r-ctl);background:var(--warn-soft);color:var(--warn);font-size:var(--fs-note)}
+.load-error{padding:var(--sp-6) var(--gut);text-align:center}
+
+/* Search and suggestions */
+.search{position:relative;flex:1;min-width:0}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--field-line);border-radius:var(--r-ctl)}
+.sugg button{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--tap);padding:6px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:var(--fs-ctl)}
+.sugg button:first-child{border-top:0}
+.sugg button:hover,.sugg button:focus-visible{background:var(--fill);outline-offset:-2px}
+.sugg small{flex:none;font-size:var(--fs-small);color:var(--tx2)}
+.sugg p{padding:12px 14px;font-size:var(--fs-note);color:var(--tx2)}
+.sugg b{overflow-wrap:anywhere}
+
+/* Favourite shops */
+.chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.chips .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%}
+.chips span{overflow:hidden;text-overflow:ellipsis}
+
+/* Today's purchases */
+.list-head{min-height:var(--tap)}
+.list-head h2{font-size:var(--fs-head)}
+.list{padding:0 14px}
+.empty{padding:14px 0}
+.item{border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.r{display:flex;align-items:center;gap:var(--sp-3);min-height:65px}
+.n{flex:1;min-width:0;line-height:1.35}
+.n b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .pts{font-size:var(--fs-title);text-align:right}
+.view .chev{margin-left:4px;vertical-align:-1px}
+.view[aria-expanded=true] .chev{transform:rotate(180deg)}
+
+/* Details of one purchase */
+.d-body{display:grid;gap:var(--sp-2)}
+.ty{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:var(--sp-2)}
+.ty button{min-height:68px;padding:8px 12px;border:1px solid var(--fill-line);border-radius:var(--r-ctl);background:var(--card);text-align:left;line-height:1.35;transition:background-color var(--t),box-shadow var(--t)}
+.ty b,.ty small{display:block}
+.ty small{font-size:var(--fs-small);color:var(--tx2)}
+.ty [aria-pressed=true]{border-color:var(--tx);box-shadow:inset 0 0 0 1px var(--tx);background:var(--fill)}
+.per{list-style:none}
+.per li{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);min-height:44px;border-top:1px solid var(--line)}
+.per li:first-child{border-top:0}
+.per .num{font-size:var(--fs-head)}
+.per .best{color:var(--red-tx);font-weight:600}
+.tag{display:inline-block;margin-left:var(--sp-2);padding:2px 7px;border-radius:6px;background:var(--red-soft);color:var(--red-tx);font-size:var(--fs-small);font-weight:500;white-space:nowrap}
+.acts{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:var(--sp-1)}
+.acts .link{padding:0;font-size:var(--fs-note)}
+.acts .link:last-child{color:var(--tx2)}
+
+/* The answer */
+.a3{padding-bottom:var(--sp-5);border-bottom:1px solid var(--line);margin-bottom:var(--sp-3)}
+.plan{margin:var(--sp-3) 0 14px;font-size:var(--fs-plan);font-weight:700;line-height:1.2;color:var(--red)}
+.plan.many{font-size:var(--fs-total)}
+.plan.none{font-size:var(--fs-title);color:var(--tx);margin-bottom:0}
+.total{display:flex;align-items:baseline;gap:var(--sp-2)}
+.total b{font-size:var(--fs-total);line-height:1}
+.rank{list-style:none}
+.rank li{display:grid;grid-template-columns:4.5rem minmax(0,1fr) 3.7rem;gap:var(--sp-3);align-items:center;min-height:40px}
+.rank i{display:block;height:10px;background:var(--bar)}
+.rank .best{font-weight:700}
+.rank .best i{background:var(--red)}
+.rank .num{text-align:right;line-height:1.2}
+.rank small{display:block;font:400 var(--fs-small) var(--font);white-space:nowrap}
+.remind{margin-top:var(--sp-3)}
+.bar{position:fixed;left:max(12px,calc(50% - 320px));right:max(12px,calc(50% - 320px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);min-height:84px;padding:14px 14px 14px 24px;border-radius:var(--r-card);background:var(--red);color:var(--on-red)}
+.bar small{display:block;font-size:var(--fs-note)}
+.bar strong{display:block;font-size:var(--fs-bar);line-height:1.2}
+.bar strong.many{font-size:var(--fs-name)}
+.bar .num{font-size:1em}
+.bar .btn{border:0;background:var(--card);color:var(--tx)}
+.bar :focus-visible{outline-color:var(--on-red)}
+
+/* Shop lookup */
+.look-head{margin-top:var(--sp-4)}
+.look-head h3{font-size:var(--fs-title);overflow-wrap:anywhere}
+.best2{display:grid;gap:var(--sp-3);margin:var(--sp-3) 0}
+.best2 .card{padding:14px 16px}
+.best2 b{display:block;font-size:var(--fs-title);line-height:1.35}
+.best2 .num{font-size:1em}
+.look-note{margin-bottom:var(--sp-3)}
+
+/* Fold-out rows: FAQ and the full rate table */
+.fq{border-top:1px solid var(--line)}
+.fq:first-child{border-top:0}
+.fq summary{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);min-height:52px;padding:6px 0;cursor:pointer;list-style:none}
+.fq summary::-webkit-details-marker{display:none}
+.fq h3{font-size:var(--fs-body);font-weight:400}
+.fq[open] h3{font-weight:700}
+.fq summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(currentColor,currentColor) center/14px 1.6px no-repeat,linear-gradient(currentColor,currentColor) center/1.6px 14px no-repeat;transition:background-size var(--t)}
+.fq[open] summary::after{background-size:14px 1.6px,1.6px 0}
+.fq[open]>.fa{animation:fade var(--t)}
+.fa{padding-bottom:14px;font-size:var(--fs-ctl);line-height:1.65}
+.fa p+p,.fa .wrap+p{margin-top:var(--sp-2)}
+.fa ul{padding-left:1.2em;display:grid;gap:var(--sp-2);font-size:var(--fs-note)}
+.fa a{color:inherit;overflow-wrap:anywhere}
+.solo{border-bottom:1px solid var(--line)}
+.src{margin-top:var(--sp-3)}
+.foot{margin-top:var(--sp-3);flex-wrap:wrap}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-note)}
+th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:nowrap}
+.fa td:first-child{white-space:nowrap}
+.rates th+th,.rates td+td{text-align:right}
+.rates .top{color:var(--red-tx)}
+.rates .z{color:var(--tx2)}
+.rates small{font-size:var(--fs-small)}
+
+/* Settings */
+.opt{display:flex;gap:var(--sp-3);min-height:var(--tap);padding:12px 0;cursor:pointer}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--tx)}
+.opt small{display:block;font-size:var(--fs-small);color:var(--tx2)}
+.mine h3{font-size:var(--fs-body)}
+.ms-row,.ms-add{display:grid;grid-template-columns:minmax(0,1fr) 8rem auto;gap:var(--sp-2);align-items:center;margin-top:var(--sp-2)}
+.ms-name{line-height:1.35;overflow-wrap:anywhere}
+.ms-name small{display:block;font-size:var(--fs-small);color:var(--tx2)}
+.mine .f{padding-left:12px}
+.mine select.f{padding-right:28px}
+
+@keyframes fade{from{opacity:0}}
+
+/* ===== Phones and tablets: tabs, answer bar, bottom sheets ===== */
+@media (max-width:1023.98px){
+  .js .main>section{display:none}
+  .js[data-tab="0"] #today,.js[data-tab="1"] #lookup,.js[data-tab="2"] #faq{display:block;animation:fade var(--t)}
+  .js[data-tab="0"] .main{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+  .js:not([data-tab="0"]) .bar{display:none}
+  .js .main>section>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .dim{position:fixed;inset:0;z-index:40;background:var(--dim);opacity:0;visibility:hidden;transition:opacity var(--t),visibility 0s .25s}
+  .dim.on{opacity:1;visibility:visible;transition:opacity var(--t),visibility 0s}
+  .lock,.lock body{overflow:hidden}
+  .sheet{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:50;max-width:640px;max-height:calc(100vh - 56px - var(--kb,0px));max-height:calc(100dvh - 56px - var(--kb,0px));margin:0 auto;padding:12px 16px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:var(--r-card) var(--r-card) 0 0;transform:translateY(100%);visibility:hidden;transition:transform var(--t),visibility 0s .25s}
+  .sheet.on{transform:none;visibility:visible;transition:transform var(--t),visibility 0s}
+  .sheet:focus{outline:0}
+  .sheet-head{position:sticky;top:-12px;z-index:1;margin:-12px 0 0;padding-top:12px;background:var(--bg)}
+  .sheet-head h2{font-size:var(--fs-title);overflow-wrap:anywhere}
+  .fields{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--sp-3);margin:var(--sp-2) 0 var(--sp-3)}
+  .type{display:flex;align-items:center;min-height:56px;border-block:1px solid var(--line)}
+  .mine{border-top:1px solid var(--line);padding-top:var(--sp-3)}
+  #verdict .eyebrow{display:none}
+  #verdict .plan{margin-top:0}
+  #quickEdit .btn.full{width:100%}
 }
-section{min-width:0}
-.panel{background:var(--surface);border:var(--hairline) solid var(--separator);border-radius:var(--r-card);padding:var(--sp-4)}
-@media (max-width:480px){#items.panel,#lookup.panel{padding:var(--sp-3)}}
-.sec-head{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-2);flex-wrap:wrap}
-.sec-head h2{font-size:var(--fs-title3)}
-.linkbtn{background:none;border:0;color:var(--tint);cursor:pointer;min-height:var(--tap);padding:0 var(--sp-1);font-size:var(--fs-subhead)}
 
-/* Verdict */
-#verdict{grid-area:verdict;border-color:var(--verdict-border)}
-#verdict .verdict-top .eyebrow{color:var(--verdict-eyebrow)}
-.verdict-top{display:grid;gap:var(--sp-1);padding-bottom:var(--sp-4);border-bottom:var(--hairline) solid var(--separator);margin-bottom:var(--sp-4)}
-.plan-name{font-size:var(--fs-title);font-weight:700;color:var(--tint);line-height:var(--lh-tight)}
-.plan-name.none{font-size:var(--fs-title3);color:var(--label-2)}
-.big-pts{margin:0;font-size:var(--fs-subhead);color:var(--label-2)}
-.big-pts b{font-family:var(--font-num);font-size:var(--fs-title2);font-weight:600;color:var(--label);margin-inline:2px}
-.verdict-note{margin:0;font-size:var(--fs-footnote);color:var(--label-2)}
-.rank{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
-.rank li{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);font-size:var(--fs-subhead)}
-.rank .bar{height:10px;border-radius:var(--r-bar);background:var(--tint-soft);position:relative;overflow:hidden}
-.rank .bar i{position:absolute;inset:0 auto 0 0;background:var(--tint-fill);border-radius:var(--r-bar)}
-.rank .bar u{position:absolute;inset:0 auto 0 0;border-radius:var(--r-bar);background:repeating-linear-gradient(135deg,var(--warn) 0 3px,transparent 3px 6px);opacity:.6}
-.rank li.best .pname{font-weight:700;color:var(--tint)}
-.rank .pts{text-align:right;min-width:4.2em;font-family:var(--font-num);font-variant-numeric:tabular-nums}
-.rank .pts small{display:block;color:var(--warn);font-size:var(--fs-caption);font-family:var(--font-body)}
-.rank li.off{color:var(--label-2)}
-.rank li.off .bar{opacity:.5}
-.legend{display:flex;gap:var(--sp-4);margin-top:var(--sp-3);font-size:var(--fs-caption);color:var(--label-2);flex-wrap:wrap}
-.legend span{display:flex;align-items:center;gap:6px}
-.sw{width:14px;height:8px;border-radius:3px;background:var(--tint-fill)}
-.sw.maybe{background:repeating-linear-gradient(135deg,var(--warn) 0 3px,transparent 3px 6px)}
-.remind{margin:var(--sp-4) 0 0;padding:var(--sp-3);border-radius:var(--r-control);background:var(--bg);font-size:var(--fs-footnote);color:var(--label-2)}
-
-/* Items */
-#items{grid-area:items}
-.notice{margin:0 0 var(--sp-3);padding:var(--sp-1) var(--sp-3);border-radius:var(--r-control);background:var(--warn-soft);color:var(--label);font-size:var(--fs-footnote);display:flex;gap:var(--sp-2);align-items:center;justify-content:space-between;flex-wrap:wrap}
-.item-list{display:grid}
-/* Amount fits 5 digits; payment fits its longest label plus the chevron.
-   px floors: inputs never go below 16px text, so the boxes must not shrink when iPhone text size is set smaller */
-.cols,.row-main{display:grid;grid-template-columns:minmax(0,1fr) max(68px,4rem) max(100px,5.5rem) max(37px,2.2rem);column-gap:var(--sp-2);align-items:center}
-.cols span:first-child{padding-left:16px}
-.cols{font-size:var(--fs-caption);color:var(--label-2);padding:0 0 var(--sp-2);border-bottom:var(--hairline) solid var(--separator)}
-.cols span:last-child{text-align:right}
-.item{border-bottom:var(--hairline) solid var(--separator);padding:var(--sp-1) 0}
-.nm{display:flex;align-items:center;gap:6px;min-width:0;min-height:var(--tap);background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:500}
-.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.item.open .nm .chev{transform:rotate(90deg)}
-.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--warn)}
-.amt-in{width:100%;min-width:0;min-height:var(--tap);border:var(--hairline) solid var(--separator);border-radius:var(--r-control);background:var(--bg);padding:0 var(--sp-2);font-family:var(--font-num);font-size:max(16px,var(--fs-callout));font-variant-numeric:tabular-nums;text-align:right;-webkit-appearance:none;appearance:none}
-/* Selects drop the native iOS look (it renders narrower than the amount box) and draw their own small chevron */
-select{min-height:var(--tap);border:var(--hairline) solid var(--separator);border-radius:var(--r-control);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.5 3l2.5 2.5L6.5 3' fill='none' stroke='%23666' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 4px center/7px 7px;padding:0 17px 0 4px;min-width:0;width:100%;font-size:max(16px,var(--fs-callout));-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
-.pts{text-align:right;font-weight:600;font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--pts-pos)}
-.pts.zero{color:var(--label-2);font-weight:400}
-/* 今日消費: store, amount, payment, points and same-level text share one 16px size (16px also keeps iPhone from zooming on focus) */
-#items .nm,#items .pts,#items .d-name{font-size:max(16px,var(--fs-callout))}
-/* Expanded item: name + category, then the points per plan, then actions */
-.detail{margin:0 0 var(--sp-2);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-control);background:var(--bg);font-size:var(--fs-subhead);display:grid;gap:var(--sp-3)}
-.d-head{display:flex;align-items:center;flex-wrap:wrap;gap:0 var(--sp-2)}
-.d-name{font-size:var(--fs-body);font-weight:700;overflow-wrap:anywhere}
-.d-head .chip{margin-left:0}
-.d-sec{display:grid;gap:var(--sp-1)}
-.d-label{margin:0;font-size:var(--fs-caption);color:var(--label-2);letter-spacing:.04em}
-.perplan{list-style:none;margin:0;padding:0;display:grid}
-.perplan li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3);padding-block:6px;border-bottom:var(--hairline) solid var(--separator);color:var(--label-2)}
-.perplan li:last-child{border-bottom:0}
-.perplan li .num{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--label)}
-.perplan li.best,.perplan li.best .num{color:var(--tint);font-weight:600}
-.badge{display:inline-block;margin-left:var(--sp-2);padding:0 6px;border-radius:var(--r-pill);background:var(--tint-soft);color:var(--tint);font-size:var(--fs-caption);font-weight:500;vertical-align:1px}
-.zero-msg{margin:0;font-weight:500;color:var(--label)}
-.d-warn{margin:0;padding-block:var(--sp-2)}
-.detail .acts{justify-content:space-between;border-top:var(--hairline) solid var(--separator);padding-top:var(--sp-1)}
-.chip{display:inline-block;font-size:var(--fs-caption);padding:0 var(--sp-2);border-radius:var(--r-pill);background:var(--surface);border:var(--hairline) solid var(--separator);color:var(--label-2);margin-left:6px;font-weight:400;vertical-align:2px}
-.chip.ex{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
-.acts{display:flex;align-items:center;gap:var(--sp-5);flex-wrap:wrap}
-/* Favourite star sits in front of the store name on every row */
-/* Favourite toggle inside the expanded details */
-.favi{display:inline-flex;align-items:center;gap:var(--sp-1);background:none;border:0;min-height:var(--tap);padding:0;color:var(--label-2);font-size:var(--fs-footnote);cursor:pointer}
-.favi path{fill:none}
-.favi.on{color:var(--tint)}
-.favi.on path{fill:currentColor}
-/* Expanding a row must push content below it down, never shift the row itself */
-#items{overflow-anchor:none}
-.rm{background:none;border:0;color:var(--label-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:var(--fs-footnote);min-height:var(--tap);padding:0}
-.why{color:var(--label-2)}
-.hint{color:var(--tint)}
-.warn{color:var(--warn)}
-.best-way{margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-control);background:var(--bg);display:grid;gap:6px;font-size:var(--fs-subhead)}
-.best-way .lbl{display:inline-block;min-width:6.5em;font-size:var(--fs-caption);color:var(--label-2)}
-.best-way b{color:var(--tint)}
-.full-table summary{cursor:pointer;color:var(--tint);font-size:var(--fs-footnote);min-height:var(--tap);display:flex;align-items:center}
-
-.adder{margin-top:var(--sp-4);display:grid;gap:var(--sp-3)}
-/* Category chips inside an expanded item */
-.cats{display:flex;flex-wrap:wrap;gap:6px}
-.catbtn{min-height:var(--tap);padding:0 var(--sp-3);border:var(--hairline) solid var(--separator);border-radius:var(--r-pill);background:var(--surface);color:var(--label);font-size:var(--fs-footnote);cursor:pointer}
-.catbtn.on{border-color:var(--tint);color:var(--tint);font-weight:500}
-.tagbtn{display:inline-flex;align-items:center;min-height:var(--tap);background:none;border:0;padding:0;cursor:pointer}
-.tagbtn .chip{display:inline-flex;align-items:center;gap:var(--sp-1);padding:2px var(--sp-2);border-color:var(--label-3);color:var(--label)}
-.tagbtn .chev{transform:rotate(90deg)}
-.tagbtn[aria-expanded="true"] .chip{border-color:var(--tint);color:var(--tint)}
-.tagbtn[aria-expanded="true"] .chev{transform:rotate(-90deg)}
-
-.nohit{margin:0;padding:var(--sp-3);font-size:var(--fs-footnote);color:var(--label-2)}
-/* 我的店家 (inside settings) */
-.mystores{display:grid;gap:var(--sp-2);padding-top:var(--sp-4);border-top:var(--hairline) solid var(--separator)}
-.mystores h3{font-size:var(--fs-body)}
-.ms-hint,.ms-msg{margin:0;font-size:var(--fs-footnote);color:var(--label-2)}
-.ms-row,.ms-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9rem) auto;gap:var(--sp-2);align-items:center}
-.ms-row{border-bottom:var(--hairline) solid var(--separator);padding-block:var(--sp-1)}
-.ms-name{display:grid;min-width:0;overflow-wrap:anywhere;font-weight:500}
-.ms-name small{font-size:var(--fs-caption);color:var(--label-2);font-weight:400}
-.ms-add input{font-size:max(16px,var(--fs-callout));min-height:var(--tap);min-width:0;border:var(--hairline) solid var(--separator);border-radius:var(--r-control);background:var(--bg);padding:0 var(--sp-3)}
-.search{position:relative}
-.search-row{display:flex;gap:var(--sp-2)}
-.search-row .search{flex:1;min-width:0}
-.addbtn{flex:none;min-height:var(--tap);padding:0 var(--sp-5);border:0;border-radius:var(--r-control);background:var(--tint-fill);color:var(--on-tint);font-size:var(--fs-callout);font-weight:500;cursor:pointer}
-.addbtn:active{filter:brightness(.88)}
-.addbtn:disabled{background:var(--separator);color:var(--label-2);cursor:default}
-/* Every text input, search box and suggestion list uses one 16px size */
-.search input{font-size:max(16px,var(--fs-callout));width:100%;min-height:var(--tap);border:var(--hairline) solid var(--separator);border-radius:var(--r-control);background:var(--bg);padding:0 var(--sp-3)}
-.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--surface);border:var(--hairline) solid var(--separator);border-radius:var(--r-control);box-shadow:var(--shadow-pop);display:grid;max-height:340px;overflow:auto}
-.sugg .row{display:flex;border-bottom:var(--hairline) solid var(--separator)}
-.sugg .row:last-child{border-bottom:0}
-.sugg .pick{font-size:max(16px,var(--fs-callout));flex:1;min-width:0;min-height:var(--tap);display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);text-align:left;background:none;border:0;padding:0 var(--sp-3);cursor:pointer}
-.sugg .pick:hover,.sugg .pick:focus-visible,.sugg .fav:hover{background:var(--bg)}
-.sugg small{color:var(--label-2);flex:none;font-size:var(--fs-caption)}
-.fav{display:inline-flex;align-items:center;gap:var(--sp-1);background:none;border:0;border-left:var(--hairline) solid var(--separator);padding:0 var(--sp-3);cursor:pointer;color:var(--label-2);font-size:var(--fs-caption);flex:none}
-.fav path{fill:none}
-.fav.on{color:var(--tint)}
-.fav.on path{fill:currentColor}
-.quick-head{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--fs-caption);color:var(--label-2)}
-.quick{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.qchip{display:inline-flex;align-items:stretch;min-height:var(--tap);border:var(--hairline) solid var(--separator);background:var(--surface);border-radius:var(--r-pill);font-size:var(--fs-subhead);overflow:hidden}
-.qchip:hover{border-color:var(--label-3)}
-.qchip button{background:none;border:0;cursor:pointer;color:inherit}
-.qchip .qadd{padding:0 var(--sp-1) 0 var(--sp-4)}
-.qchip .qadd:hover{color:var(--tint)}
-.qchip .qx{display:inline-flex;align-items:center;padding:0 var(--sp-3) 0 var(--sp-2);color:var(--label-3)}
-.qchip .qx:hover{color:var(--label)}
-.m-fav{margin-left:var(--sp-2);font-size:var(--fs-footnote)}
-.list-note{margin:var(--sp-2) 0 0;font-size:var(--fs-footnote);color:var(--label-2)}
-.empty{color:var(--label-2);font-size:var(--fs-subhead);margin:0;padding:var(--sp-3);border:var(--hairline) dashed var(--separator);border-radius:var(--r-control)}
-
-/* Lookup */
-#lookup{grid-area:lookup}
-.matrix-wrap{overflow-x:auto;margin-top:var(--sp-2)}
-table{border-collapse:collapse;width:100%;font-size:var(--fs-footnote);min-width:460px}
-th,td{padding:var(--sp-2);border-bottom:var(--hairline) solid var(--separator);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-thead th{font-weight:500;color:var(--label-2);font-size:var(--fs-caption);white-space:normal;vertical-align:bottom}
-td.num{font-family:var(--font-num)}
-td.top{color:var(--tint);font-weight:600}
-td.z{color:var(--label-2)}
-td.m{color:var(--warn)}
-.m-title{font-weight:700;margin:0}
-.m-note{margin:var(--sp-2) 0 0;font-size:var(--fs-footnote);color:var(--label-2);max-width:65ch}
-
-/* Plan overview and FAQ (static text, readable without JavaScript) */
-.guide-body{display:grid;gap:var(--sp-4);padding:0 var(--sp-4) var(--sp-4);font-size:var(--fs-footnote);color:var(--label-2)}
-.guide-body h3{margin:0 0 var(--sp-1);font-size:var(--fs-subhead);color:var(--label)}
-.guide-body p{margin:0}
-.guide-body p + p{margin-top:var(--sp-1)}
-.guide-body table{min-width:0;font-size:var(--fs-footnote)}
-.guide-body th,.guide-body td{white-space:normal;text-align:left;vertical-align:top}
-.guide-body td:nth-child(2){font-family:var(--font-num);white-space:nowrap;color:var(--label)}
-.guide-body .plans td:first-child,.guide-body .changes td:first-child,.guide-body thead th{white-space:nowrap}
-.guide-body .changes td:nth-child(2){font-family:inherit;white-space:normal}
-.guide-body .src{font-size:var(--fs-caption)}
-
-/* Notes */
-#notes{grid-area:notes}
-#notes h2{font-size:var(--fs-body);margin-bottom:var(--sp-2)}
-#notes ul{margin:0;padding-left:1.2em;display:grid;gap:var(--sp-1);font-size:var(--fs-footnote);color:var(--label-2)}
-#notes a{color:var(--tint)}
-.disclaim{margin:var(--sp-3) 0 0;font-size:var(--fs-caption);color:var(--label-2)}
-
-@media (prefers-reduced-motion:no-preference){.rank .bar i,.rank .bar u{transition:width .25s ease}}
+/* ===== Desktop: one page, answer on the right, everything opens in place ===== */
+@media (min-width:1024px){
+  body{--gut:max(32px,calc(50% - 580px))}
+  .hd-in{min-height:64px}
+  .seg,.bar,.dim,.sheet-head,#quickEdit{display:none}
+  .page{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;padding:var(--sp-6) var(--gut) var(--sp-10)}
+  .main{padding:0}
+  .main>section+section{margin-top:var(--sp-10)}
+  #verdict{padding:28px 32px 24px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card)}
+  .r .fields{display:grid;grid-template-columns:112px 128px;gap:var(--sp-3)}
+  .r .pts{min-width:64px}
+  .view{min-width:84px}
+  .best2.two{grid-template-columns:1fr 1fr}
+  .ty{grid-template-columns:repeat(4,1fr)}
+  /* Rows and settings grow in place; height and fade share one speed */
+  .ex,.setp{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--t),opacity var(--t),visibility .25s}
+  .ex.on,.setp.on{grid-template-rows:1fr;opacity:1;visibility:visible}
+  .ex-in,.setp-in{overflow:hidden;min-height:0}
+  .d-body{margin-bottom:14px;padding:14px 16px 4px;border-radius:var(--r-ctl);background:var(--inset)}
+  .setp{background:var(--card)}
+  .setg{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:12px var(--gut) 28px;border-bottom:1px solid var(--fill-line)}
+  .mine{padding-top:12px}
+}
+@media (min-width:1200px){.page{grid-template-columns:minmax(0,1fr) 380px;gap:40px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="banner"><div class="banner-in">
-  <p class="eyebrow">台新 Richart 卡 · 規則確認日 <span id="rulesDate">2026/12/23</span></p>
-  <h1>權益聰明切</h1>
-  <p class="banner-note">個人試算工具，非台新銀行官方服務。本頁不會要求帳號、密碼或卡號，記錄只存在你的瀏覽器。</p>
-  <button type="button" class="linkbtn" id="updBtn">檢查更新</button>
-  <p class="upd-msg" id="updMsg" aria-live="polite" hidden></p>
+<header class="hd"><div class="hd-in">
+  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 256"><rect width="386" height="256" rx="30" fill="#EAEDEF"/><path fill="#55595A" d="M0 37h386v48H0z"/><g fill="#9FA3A4"><rect x="45" y="208" width="65" height="14" rx="7"/><rect x="122" y="208" width="65" height="14" rx="7"/></g><path fill="#D70C18" stroke="#D70C18" stroke-width="12" stroke-linejoin="round" d="M273 180l33 17 33-17v36l-33-17-33 17z"/></svg><h1>權益聰明切</h1><small>非官方</small>
+  <button type="button" class="link" id="setBtn" aria-expanded="false" aria-controls="settings">設定</button>
 </div></header>
 
-<div class="wrap">
-  <div class="dayhead">
-    <div class="dateline">
-      <label for="day" class="sr">消費日期</label>
-      <input type="date" id="day" min="2026-07-01" max="2027-12-31">
-      <span class="tag" id="dayTag"></span>
-      <button type="button" class="linkbtn" id="toToday" hidden>回到今天</button>
+<section id="settings" class="sheet setp" aria-label="設定"><div class="setp-in">
+  <div class="line between sheet-head"><h2>設定</h2><button type="button" class="link" data-close>完成</button></div>
+  <div class="setg">
+    <div>
+      <label class="opt" for="lv2"><input type="checkbox" id="lv2"><span>已設定台新帳戶自動扣繳（LEVEL 2）<small>沒設定時，各方案加碼最高 1.3%</small></span></label>
+      <label class="opt" for="lpcoupon"><input type="checkbox" id="lpcoupon"><span><span id="lpText">LINE Pay 加碼券</span><small id="lpSmall"></small></span></label>
     </div>
-    <p class="day" id="dayInfo" hidden></p>
+    <div class="mine">
+      <h3>我的店家</h3>
+      <p class="note">你新增的店家，以及改過類型的店家</p>
+      <div id="msPromoted"></div>
+      <div id="myStores"></div>
+      <div class="ms-add">
+        <input id="msName" class="f" type="text" placeholder="新增店家名稱" autocomplete="off" aria-label="新增店家名稱">
+        <select id="msCat" class="f" aria-label="新店家的類型"></select>
+        <button type="button" class="btn" id="msAdd" disabled>新增</button>
+      </div>
+      <p class="note" id="msMsg" aria-live="polite" hidden></p>
+    </div>
   </div>
+</div></section>
 
-  <div class="grid">
-    <section id="verdict" class="panel" aria-live="polite"></section>
+<nav class="seg" id="seg" aria-label="頁面">
+  <button type="button" aria-current="page">今天</button><button type="button">查店家</button><button type="button">FAQ</button>
+</nav>
 
-    <section id="items" class="panel">
-      <div class="sec-head">
-        <h2>今日消費</h2>
-        <button type="button" class="linkbtn" id="clearAll">清空</button>
+<div class="page">
+  <main class="main">
+    <section id="today">
+      <div class="line">
+        <label for="day" class="sr">消費日期</label>
+        <input type="date" class="f" id="day" min="2026-07-01" max="2027-12-31">
+        <span class="note" id="dayTag"></span>
+        <button type="button" class="link" id="toToday" hidden>回到今天</button>
       </div>
-      <div id="dateNotice"></div>
-      <div id="itemList" class="item-list"></div>
-      <div class="adder">
-        <div class="search-row">
-          <div class="search">
-            <input id="addSearch" type="search" enterkeyhint="done" placeholder="輸入店家，例如：全家、餐廳、手搖、momo" autocomplete="off" aria-label="輸入店家名稱">
-            <div id="addSugg" class="sugg" hidden></div>
-          </div>
-          <button type="button" class="addbtn" id="addBtn" disabled>加入</button>
+      <p class="day-info" id="dayInfo" hidden></p>
+      <div class="line" style="margin-top:var(--sp-2)">
+        <div class="search">
+          <input id="addSearch" class="f" type="search" enterkeyhint="done" placeholder="輸入店家，例如：全家" autocomplete="off" aria-label="輸入店家名稱">
+          <div id="addSugg" class="sugg" hidden></div>
         </div>
-        <div class="quick-head"><span>常用店家：點名稱加入清單，點 × 移除；清單裡點開店家，可以「加到常用」</span><button type="button" class="linkbtn" id="quickReset">恢復預設</button></div>
-        <div class="quick" id="quick" aria-label="常用店家"></div>
+        <button type="button" class="go" id="addBtn">加入</button>
       </div>
+      <hr class="rule">
+      <div class="line between"><span class="note">常用店家<span id="quickHint" hidden>　到「查店家」可以加入更多</span></span>
+        <span><button type="button" class="link" id="quickReset" hidden>恢復預設</button><button type="button" class="link" id="quickEditBtn">編輯</button></span></div>
+      <div class="chips" id="quick" role="group" aria-label="常用店家"></div>
+      <div class="line between list-head"><h2>今日消費</h2><button type="button" class="link" id="clearAll">清空</button></div>
+      <div id="dateNotice"></div>
+      <div id="itemList" class="card list"></div>
     </section>
 
-    <section id="lookup" class="panel">
-      <div class="sec-head"><h2>店家速查</h2><span class="eyebrow">查一家店怎麼刷最划算</span></div>
+    <section id="lookup">
+      <h2>查店家</h2>
       <div class="search">
-        <input id="lookSearch" type="search" placeholder="輸入店家名稱" autocomplete="off" aria-label="搜尋店家查看回饋率">
+        <input id="lookSearch" class="f" type="search" placeholder="輸入店家，看怎麼刷最划算" autocomplete="off" aria-label="輸入店家，看怎麼刷最划算">
         <div id="lookSugg" class="sugg" hidden></div>
       </div>
       <div id="matrix"></div>
     </section>
 
-    <details id="settings" class="panel">
-      <summary><h2><svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>設定</h2><span class="set-sum" id="setSum"></span></summary>
-      <div class="set-body">
-        <label class="opt" for="lv2"><input type="checkbox" id="lv2"><span>已設定台新帳戶自動扣繳卡款（LEVEL 2）</span><small>沒設定時以 LEVEL 1 計算，各方案加碼最高 1.3%。設定後要到次期帳單結帳才生效。</small></label>
-        <label class="opt" for="lpcoupon"><input type="checkbox" id="lpcoupon"><span id="lpText">LINE Pay 加碼券</span><small id="lpSmall"></small></label>
-        <div class="mystores">
-          <h3>我的店家</h3>
-          <p class="ms-hint">你新增的店家，以及改過類別的推測店家，只存在這台裝置的瀏覽器。台新官網名單內的店家不能改。</p>
-          <div id="msPromoted"></div>
-          <div id="myStores"></div>
-          <div class="ms-add">
-            <input id="msName" type="text" placeholder="新增店家名稱" autocomplete="off" aria-label="新增店家名稱">
-            <select id="msCat" aria-label="新店家的類別"></select>
-            <button type="button" class="addbtn" id="msAdd" disabled>新增</button>
-          </div>
-          <p class="ms-msg" id="msMsg" hidden></p>
-        </div>
-      </div>
-    </details>
-
-    <details id="guide" class="panel">
-      <summary><h2><svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>方案總覽與常見問題</h2><span class="set-sum">回饋率、付款方式</span></summary>
-      <div class="guide-body">
-        <div>
-          <h3>台新 Richart 卡怎麼切換方案，回饋最多？</h3>
-          <p>Richart 卡每天可以切換一次方案。睡前輸入今天刷卡的店家、金額和付款方式，工具會算出 Richart 卡 7+1 每個方案能拿到幾點台新 Point，並推薦點數最多的方案。23:59 前到 Richart Life App 切換（正卡人操作，每天限一次），當天 0 點起的消費都用切換後的方案計算。</p>
-        </div>
-        <div>
-          <h3>Richart 卡 7+1 方案的回饋率是多少？</h3>
-          <div class="matrix-wrap"><table class="plans">
+    <!-- Plan overview and FAQ: static text, readable without JavaScript -->
+    <section id="faq">
+      <h2>FAQ</h2>
+      <p class="note" style="margin-bottom:var(--sp-3)">個人試算工具，非台新銀行官方服務。不會要求帳號、密碼或卡號，記錄只存在你的瀏覽器。</p>
+      <div class="card list">
+          <details class="fq"><summary><h3>台新 Richart 卡怎麼切換方案，回饋最多？</h3></summary><div class="fa">
+          <p>Richart 卡每天可以切換一次方案。睡前輸入今天刷卡的店家、金額和付款方式，工具會算出 Richart 卡 7+1 每個方案能拿到幾點台新 Point，並推薦點數最多的方案。23:59 前到 Richart Life App 切換（正卡人操作，每天限一次），當天 0 點起的消費都用切換後的方案計算。</p></div></details>
+          <details class="fq"><summary><h3>Richart 卡 7+1 方案的回饋率是多少？</h3></summary><div class="fa">
+          <div class="wrap"><table>
             <thead><tr><th>方案</th><th>最高回饋</th><th>條件</th></tr></thead>
             <tbody>
               <tr><td>Chill刷</td><td>10%</td><td>官網指定通路（部分通路 5% 或 3.3%）；開放切換到 2027/3/31，2027/1/1 起換新名單</td></tr>
@@ -439,11 +420,9 @@ td.m{color:var(--warn)}
               <tr><td>假日刷</td><td>2%</td><td>週六、週日與國定假日，不限通路</td></tr>
             </tbody>
           </table></div>
-          <p>以上是 LEVEL 2（設定台新帳戶自動扣繳卡款）的回饋；LEVEL 1 各方案最高 1.3%。不在方案通路內的一般消費 0.3%。點數逐筆計算、小數點後無條件捨去。</p>
-        </div>
-        <div>
-          <h3>哪些付款方式適用哪些方案？</h3>
-          <div class="matrix-wrap"><table>
+          <p>以上是 LEVEL 2（設定台新帳戶自動扣繳卡款）的回饋；LEVEL 1 各方案最高 1.3%。不在方案通路內的一般消費 0.3%。點數逐筆計算、小數點後無條件捨去。</p></div></details>
+          <details class="fq"><summary><h3>哪些付款方式適用哪些方案？</h3></summary><div class="fa">
+          <div class="wrap"><table>
             <thead><tr><th>付款方式</th><th>適用方案</th><th>說明</th></tr></thead>
             <tbody>
               <tr><td>實體卡、線上刷卡號、台新Pay、Apple Pay、Google 錢包、Samsung Pay</td><td>全部</td><td>所有方案都適用</td></tr>
@@ -451,47 +430,29 @@ td.m{color:var(--warn)}
               <tr><td>全盈+Pay</td><td>2 個</td><td>Pay著刷、假日刷</td></tr>
               <tr><td>街口、全支付等其他支付</td><td>0.3%</td><td>只有一般消費回饋</td></tr>
             </tbody>
-          </table></div>
-        </div>
-        <div>
-          <h3>便利商店怎麼刷才有回饋？</h3>
-          <p>只有 7-11、全家用台新Pay 付款才有回饋：切 Pay著刷 3.8%、天天刷 3.3%。實體卡、LINE Pay 都是 0 點；台新Pay 在超商單筆上限 NT$3,000，代收代繳、禮物卡、儲值不回饋。萊爾富、OK、全聯、大全聯不論怎麼付都沒有回饋。</p>
-        </div>
-        <div>
-          <h3>Chill刷什麼時候結束？</h3>
-          <p>目前公告到 2027/3/31。原本的 Chill刷到 2026/12/31 為止，2027/1/1 起由 Chill刷 2.0 接續，通路名單也換新。Richart 卡整體權益期間是 2026/7/1–2027/12/31。</p>
-        </div>
-        <div>
-          <h3>2027 年 Chill刷 2.0 改了什麼？</h3>
+          </table></div></div></details>
+          <details class="fq"><summary><h3>便利商店怎麼刷才有回饋？</h3></summary><div class="fa">
+          <p>只有 7-11、全家用台新Pay 付款才有回饋：切 Pay著刷 3.8%、天天刷 3.3%。實體卡、LINE Pay 都是 0 點；台新Pay 在超商單筆上限 NT$3,000，代收代繳、禮物卡、儲值不回饋。萊爾富、OK、全聯、大全聯不論怎麼付都沒有回饋。</p></div></details>
+          <details class="fq"><summary><h3>Chill刷什麼時候結束？</h3></summary><div class="fa">
+          <p>目前公告到 2027/3/31。原本的 Chill刷到 2026/12/31 為止，2027/1/1 起由 Chill刷 2.0 接續，通路名單也換新。Richart 卡整體權益期間是 2026/7/1–2027/12/31。</p></div></details>
+          <details class="fq"><summary><h3>2027 年 Chill刷 2.0 改了什麼？</h3></summary><div class="fa">
           <p>最高回饋一樣是 10%，但能拿回饋的店家不同，期間是 2027/1/1–2027/3/31：</p>
-          <div class="matrix-wrap"><table class="changes">
+          <div class="wrap"><table>
             <thead><tr><th>變動</th><th>店家</th></tr></thead>
             <tbody>
               <tr><td>新增 10%</td><td>壽司郎、藏壽司、起家雞、bb.q CHICKEN、橋村炸雞、The Slice Shop、路易莎、一沐日、可不可熟成茶行、大茗本位製茶堂、青山、季緣、万茶川、平安京茶事、Aki Matcha Bar、Orii Matcha、Naka Matcha</td></tr>
               <tr><td>新增 5%</td><td>寵物公園、魚中魚、東森寵物雲、汪喵星球、怪獸部落、寵物好事、寵物樂園、瑪黑家居、HAY、眠豆腐、UR LIVING</td></tr>
               <tr><td>不再列入</td><td>饗饗、NAGOMI、CAFE ACME、Apple 直營、Studio A、GoPro、淘寶、PUMA、Onitsuka Tiger、HOKA、Salomon</td></tr>
             </tbody>
-          </table></div>
-        </div>
-        <div>
-          <h3>Richart 卡綁 LINE Pay 有多少回饋？</h3>
-          <p>切 Pay著刷有 2.3%。每月另外領 LINE Pay 加碼券可以再加：2026 年 12 月以前加 1.5%（每月上限 500 點），2027 年 1–3 月加 0.7%（每月上限 300 點），合計最高 3%。加碼券限量，還要設定台新帳戶自動扣繳，並綁定台新銀行 LINE 官方帳號個人化服務。四大超商等不回饋項目除外。</p>
-        </div>
-        <div>
-          <h3>手搖飲、咖啡要切哪個方案？</h3>
-          <p>官網點名的 Chill刷品牌（例如 50嵐）切 Chill刷。官網沒有列出的手搖飲、咖啡，本工具推測比照餐飲算好饗刷 3.3%，實際以刷卡簽單的行業別為準；在聯合信用卡中心小額支付名單上的店家不回饋。</p>
-        </div>
-        <div>
-          <h3>我的資料會被上傳嗎？</h3>
-          <p>不會。消費紀錄只存在你這台裝置的瀏覽器，本頁不會要求帳號、密碼或卡號，也沒有追蹤或分析程式。</p>
-        </div>
-        <p class="src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁，2026/12/23 確認。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
-      </div>
-    </details>
-
-    <section id="notes">
-      <h2>規則來源與計算假設</h2>
-      <ul>
+          </table></div></div></details>
+          <details class="fq"><summary><h3>Richart 卡綁 LINE Pay 有多少回饋？</h3></summary><div class="fa">
+          <p>切 Pay著刷有 2.3%。每月另外領 LINE Pay 加碼券可以再加：2026 年 12 月以前加 1.5%（每月上限 500 點），2027 年 1–3 月加 0.7%（每月上限 300 點），合計最高 3%。加碼券限量，還要設定台新帳戶自動扣繳，並綁定台新銀行 LINE 官方帳號個人化服務。四大超商等不回饋項目除外。</p></div></details>
+          <details class="fq"><summary><h3>手搖飲、咖啡要切哪個方案？</h3></summary><div class="fa">
+          <p>官網點名的 Chill刷品牌（例如 50嵐）切 Chill刷。官網沒有列出的手搖飲、咖啡，本工具推測比照餐飲算好饗刷 3.3%，實際以刷卡簽單的行業別為準；在聯合信用卡中心小額支付名單上的店家不回饋。</p></div></details>
+          <details class="fq"><summary><h3>我的資料會被上傳嗎？</h3></summary><div class="fa">
+          <p>不會。消費紀錄只存在你這台裝置的瀏覽器，本頁不會要求帳號、密碼或卡號，也沒有追蹤或分析程式。</p></div></details>
+          <details class="fq"><summary><h3>規則來源與計算假設</h3></summary><div class="fa">
+<ul>
         <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，2026/10/23 抓取，2026/12/23 再次確認。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2027/3/31，工具會依日期套用 2026 年或 2027 年的通路名單。</li>
         <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 <span id="ncccAsOf">2026/11/30</span>，共 <span id="ncccBranches">19,794</span> 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE，以及 2027 年新增的可不可熟成茶行、大茗本位製茶堂、青山、季緣、寵物好事，有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
         <li>勾選「已設定自動扣繳」時以 LEVEL 2 計算（設定後次期帳單結帳才生效）；不勾選時以 LEVEL 1 計算，所有方案的加碼最高 1.3%，LINE Pay 加碼券也不適用。保費 1.3% 與一般消費 0.3% 不受影響。</li>
@@ -502,13 +463,32 @@ td.m{color:var(--warn)}
         <li>假日刷：週六、週日自動算假日。平日的國定假日取自台新官網列出的連續假期表（2026/9/25 至 2027/5/3）；超過這個日期只判斷週末，屆時需要更新假期表。</li>
         <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷在 2026/7/8–2027/3/31 開放；LINE Pay 加碼券 2026/7–12 月加 1.5%、2027/1–3 月加 0.7%，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">2026 年活動頁</a>；2027 年的辦法寫在官網權益頁）。</li>
         <li>實際是否算進指定通路，以刷卡簽單上的商店名稱與行業別為準，不是看發票。</li>
-        <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類別是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
-        <li>標「自訂」的店家是你設定類別的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「設定 → 我的店家」可以修改或刪除。可選的類別只有對所有店家都適用的規則（餐飲、海外消費、非回饋店家、一般店家）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類別改成「非回饋店家」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
-      </ul>
-      <p class="disclaim">個人試算工具，非台新銀行官方服務。實際回饋以台新銀行認定為準。</p>
+        <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類型是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
+        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「設定 → 我的店家」可以修改或刪除。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
+      </ul></div></details>
+      </div>
+      <p class="small src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁，2026/12/23 確認。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
+      <div class="line between foot"><span class="note">規則確認日 <span id="rulesDate">2026/12/23</span></span><button type="button" class="btn" id="updBtn">檢查更新</button></div>
+      <p class="note" id="updMsg" aria-live="polite" hidden></p>
     </section>
-  </div>
+  </main>
+
+  <aside id="verdict" class="sheet" aria-label="今天建議切換">
+    <div class="line between sheet-head"><span class="note" id="eyebrow2"></span><button type="button" class="link" data-close>收合</button></div>
+    <div class="a3"><p class="note eyebrow" id="eyebrow"></p><div id="answer" aria-live="polite"></div></div>
+    <ol class="rank" id="rank"></ol>
+    <p class="note remind" id="remind"></p>
+  </aside>
 </div>
+
+<div id="quickEdit" class="sheet" aria-label="編輯常用店家">
+  <div class="line between sheet-head"><h2>編輯常用店家</h2><button type="button" class="link" data-close>完成</button></div>
+  <p class="note" style="margin-bottom:var(--sp-3)">到「查店家」可以加入更多</p>
+  <div class="chips" id="quickEditList"></div>
+  <button type="button" class="btn full" id="quickReset2">恢復預設</button>
+</div>
+<div class="dim" id="dim"></div>
+<div class="bar" id="bar"><div aria-live="polite"><small id="barEyebrow"></small><strong id="barText"></strong></div><button type="button" class="btn" id="barBtn">展開建議</button></div>
 
 <script>
 (async () => {
@@ -521,14 +501,12 @@ try {
   R = await res.json();
 } catch (e) {
   // Without rules nothing can be calculated: hide the tool and show only a message with a reload button
-  const wrap = document.querySelector('.wrap');
-  for (const el of wrap.children) el.style.display = 'none';
-  document.getElementById('updBtn').style.display = 'none';
+  for (const el of document.querySelectorAll('.seg,.page,.bar,#setBtn')) el.style.display = 'none';
   const box = document.createElement('div');
-  box.className = 'panel load-error'; box.setAttribute('role', 'alert');
-  box.innerHTML = '<p>規則資料載入失敗，暫時無法試算。請確認網路連線後重新整理。</p><button type="button" class="linkbtn">重新整理</button>';
+  box.className = 'load-error'; box.setAttribute('role', 'alert');
+  box.innerHTML = '<p>規則資料載入失敗，暫時無法試算。請確認網路連線後重新整理。</p><button type="button" class="link">重新整理</button>';
   box.querySelector('button').addEventListener('click', () => location.reload());
-  wrap.prepend(box);
+  document.querySelector('.hd').after(box);
   return;
 }
 const PLANS = R.plans.map(({ id, name }) => ({ id, name }));
@@ -585,11 +563,11 @@ function put(names, group, patch = {}) {
 // Only rules that apply to ANY store of that kind are offered: plan lists such as 大筆刷 or 數趣刷 name specific
 // stores, so an unlisted department store or online shop only gets the general 0.3%.
 const CATS = [
-  { id: 'food', label: '餐飲（含手搖飲、咖啡、速食）', short: '餐飲', tpl: '一般餐廳（實體店）', group: 'food' },
-  { id: 'overseas', label: '海外消費', short: '海外消費', tpl: '海外消費（外幣或海外商家）', group: 'travel' },
+  { id: 'food', short: '餐飲', hint: '餐廳、飲料、速食等', tpl: '一般餐廳（實體店）', group: 'food' },
+  { id: 'overseas', short: '海外消費', hint: '外幣或海外商家', tpl: '海外消費（外幣或海外商家）', group: 'travel' },
+  { id: 'general', short: '一般店家', hint: '其他百貨、網購等', tpl: '其他一般店家', group: 'other' },
   // Any plan earns 0: stores Taishin lists as non-reward, or stores the user checked earned nothing
-  { id: 'none', label: '非回饋店家（含萊爾富、OK、聯卡小額名單上的店，及確認過沒點數的店）', short: '非回饋店家', tpl: '萊爾富', group: 'other' },
-  { id: 'general', label: '一般店家（含未列名百貨、網購）', short: '一般店家', tpl: '其他一般店家', group: 'other' },
+  { id: 'none', short: '沒有回饋', hint: '確認過沒拿到點數的店', tpl: '萊爾富', group: 'other' },
 ];
 const CAT_BY_ID = Object.fromEntries(CATS.map(c => [c.id, c]));
 const CAT_BY_TPL = { ...Object.fromEntries(CATS.map(c => [c.tpl, c.id])), '其他手搖飲（未列名品牌）': 'food' };
@@ -607,14 +585,14 @@ function ncccChains(list, group) {
   for (const [name, n, kw = '', keys] of list) {
     const m = { ...tpl, name, group, kw: kw + ' ' + group, guess: true, nccc: n, ncccKeys: keys, catId: 'none', defaultPay: 'card',
       exWhy: '在聯卡中心小額支付名單上，屬不回饋項目',
-      note: `聯卡中心「小額支付平台通路名單」（${NCCC_AS_OF}）上有 ${n} 間這個品牌的分店；台新官網規定這類消費不回饋，所以預設為非回饋店家。若你去的分店不在名單上、刷卡後有拿到點數，可以改類別。` };
+      note: `聯卡中心「小額支付平台通路名單」（${NCCC_AS_OF}）上有 ${n} 間這個品牌的分店；台新官網規定這類消費不回饋，所以預設為沒有回饋。若你去的分店不在名單上、刷卡後有拿到點數，可以改類型。` };
     BY_NAME.set(name, m);
     MERCHANTS.push(m);
   }
 }
 // ---------- Built-in brand list (category guessed from general knowledge, NOT from Taishin's terms) ----------
 // Each brand reuses the rules of a generic entry; the guess is shown to the user wherever the brand appears.
-const GUESS_NOTE = '這家店不在台新官網名單內，類別是工具依品牌推測，實際以刷卡簽單上的行業別為準（例如開在百貨裡的分店，簽單可能是百貨）。';
+const GUESS_NOTE = '這家店不在台新官網名單內，類型是工具依品牌推測，實際以刷卡簽單上的行業別為準（例如開在百貨裡的分店，簽單可能是百貨）。';
 function alias(list, templateName, group) {
   const tpl = BY_NAME.get(templateName);
   for (const [name, kw = ''] of list) {
@@ -713,7 +691,7 @@ const PERIOD = R.period;
 const planOpen = (plan, ds) => !PLAN_OPEN[plan] || (ds >= PLAN_OPEN[plan][0] && ds <= PLAN_OPEN[plan][1]);
 const couponMonth = ds => !!couponOf(ds);
 
-const CUSTOM_NOTE = '這家店的類別是你設定的，實際回饋以刷卡簽單上的行業別為準。';
+const CUSTOM_NOTE = '這家店的類型是你設定的，實際回饋以刷卡簽單上的行業別為準。';
 // Chill刷 swaps its store list by season (rules.json "chillSeasons"); before the first season the list in each store's own plans applies
 const SEASONS = (R.chillSeasons || []).map(s => ({ ...s,
   rate: new Map(Object.entries(s.rates).flatMap(([r, names]) => names.map(n => [n, +r]))) }));
@@ -821,6 +799,9 @@ const $ = id => document.getElementById(id);
 const mdLabel = ds => `${+ds.slice(5, 7)}/${+ds.slice(8, 10)}`;   // '2026-12-06' -> '12/6'
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const fmtRate = r => (r === 0 ? '0' : r + '%');
+const root = document.documentElement;
+// Wide screens show one page with everything opening in place; smaller ones use tabs and bottom sheets
+const desk = matchMedia('(min-width:1024px)');
 
 const clampDate = ds => (ds < PERIOD.start ? PERIOD.start : ds > PERIOD.end ? PERIOD.end : ds);
 let viewDate = clampDate(today());
@@ -834,11 +815,56 @@ function ctx() {
   };
 }
 
+// ---------- Bottom sheets (phones and tablets) ----------
+let sheet = null, opener = null, onClose = null;
+function openSheet(el, { from = document.activeElement, focus, closed } = {}) {
+  if (sheet && sheet !== el) closeSheet(false);
+  sheet = el; opener = from; onClose = closed || null;
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  void el.offsetHeight;                       // apply the closed state first so the slide-in runs
+  el.classList.add('on'); $('dim').classList.add('on'); root.classList.add('lock');
+  (focus || el.querySelector('[data-close]')).focus({ preventScroll: true });
+}
+function closeSheet(refocus = true) {
+  if (!sheet) return;
+  sheet.classList.remove('on'); sheet.removeAttribute('role'); sheet.removeAttribute('aria-modal');
+  $('dim').classList.remove('on'); root.classList.remove('lock');
+  const back = opener, done = onClose;
+  sheet = opener = onClose = null;
+  if (done) done();
+  if (refocus && back && back.isConnected) back.focus({ preventScroll: true });
+}
+$('dim').addEventListener('click', () => closeSheet());
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => {
+  if (!sheet) return;
+  if (e.key === 'Escape') closeSheet();
+  if (e.key !== 'Tab') return;
+  // Keep keyboard focus inside the open sheet
+  const all = [...sheet.querySelectorAll('button,input,select,a[href],summary')].filter(x => !x.disabled && x.offsetParent);
+  const first = all[0], last = all[all.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+// iPhone keeps fixed elements behind the keyboard, so lift the sheet by the keyboard's height
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const lift = () => root.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))) + 'px');
+  vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift);
+}
+
+// ---------- Tabs ----------
+function setTab(n) {
+  root.dataset.tab = n;
+  document.querySelectorAll('#seg button').forEach((b, i) => { if (i === n) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (n === 0) renderQuick();   // the two-line fold can only be measured while visible
+  scrollTo(0, 0);
+}
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab([...$('seg').children].indexOf(b)); });
+
 function renderDay() {
   const ds = viewDate, d = dayInfo(ds);
-  const tag = $('dayTag');
-  tag.textContent = d.national ? '國定假日・假日刷適用' : d.weekend ? '週末・假日刷適用' : '平日';
-  tag.classList.toggle('on', d.holiday);
+  $('dayTag').textContent = d.national ? '國定假日・假日刷適用' : d.weekend ? '週末・假日刷適用' : '平日';
   const notes = [];
   if (!planOpen('chill', ds)) notes.push('Chill刷這天不開放切換');
   if (d.stale) notes.push('國定假日資料只到 2027/5/3，目前只判斷週末');
@@ -851,36 +877,47 @@ function renderToggles() {
   $('toToday').hidden = viewDate === clampDate(today());
   $('lv2').checked = state.lv2;
   const month = +viewDate.slice(5, 7), cm = couponMonth(viewDate);
-  const got = cm && !!state.lpMonths[viewDate.slice(0, 7)];
   $('lpcoupon').disabled = !cm;
-  $('lpcoupon').checked = got;
+  $('lpcoupon').checked = cm && !!state.lpMonths[viewDate.slice(0, 7)];
   $('lpText').textContent = cm ? `已領 ${month} 月 LINE Pay 加碼券` : 'LINE Pay 加碼券';
   $('lpSmall').textContent = cm
-    ? `LINE Pay 付款再加 ${couponOf(viewDate).rate}%，每月上限 ${couponOf(viewDate).cap} 點。每個月要在 Richart Life App 重新領（限量），還要設定台新帳戶自動扣繳、綁定台新銀行 LINE 官方帳號個人化服務。`
-    : '這個月份沒有加碼券活動（目前公告到 2027 年 3 月）。';
-  $('setSum').textContent = (state.lv2 ? 'LEVEL 2' : 'LEVEL 1，加碼最高 1.3%') +
-    (cm ? `・${month} 月 LINE Pay 券${got ? '已領' : '未領'}` : '');
+    ? `加 ${couponOf(viewDate).rate}%，每月上限 ${couponOf(viewDate).cap} 點。每個月要重新領`
+    : '這個月份沒有加碼券活動（目前公告到 2027 年 3 月）';
 }
 
-// ---------- Favourite (quick-add) merchants ----------
-const STAR = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-const CROSS = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+// ---------- Favourite (quick-add) shops ----------
+const CHEV = '<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CROSS = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const shortName = n => n.replace(/（.*）/, '');
 const isFav = name => state.quick.includes(name);
+let quickEditing = false, quickAll = false;
 function toggleFav(name) {
   state.quick = isFav(name) ? state.quick.filter(n => n !== name) : [...state.quick, name];
   renderQuick();
   if (lookupMerchant) renderMatrix(lookupMerchant);
   save();
 }
-function favBtn(name) {
-  const on = isFav(name);
-  return `<button type="button" class="fav${on ? ' on' : ''}" data-fav="${esc(name)}" aria-pressed="${on}" title="${on ? '從常用移除' : '加到常用'}">${STAR}<span>常用</span></button>`;
-}
 function renderQuick() {
-  const short = n => n.replace(/（.*）/, '');
-  $('quick').innerHTML = state.quick.length
-    ? state.quick.map(n => `<span class="qchip"><button type="button" class="qadd" data-name="${esc(n)}">${esc(short(n))}</button><button type="button" class="qx" data-rm="${esc(n)}" aria-label="從常用移除 ${esc(n)}" title="從常用移除">${CROSS}</button></span>`).join('')
-    : '<span class="why">還沒有常用店家。</span>';
+  const none = '<span class="note">還沒有常用店家。</span>';
+  const edit = state.quick.map(n => `<button type="button" class="btn" data-rm="${esc(n)}" aria-label="從常用移除 ${esc(n)}"><span>${esc(shortName(n))}</span>${CROSS}</button>`).join('') || none;
+  const inline = quickEditing && desk.matches;
+  $('quick').innerHTML = inline ? edit : state.quick.map(n => `<button type="button" class="btn" data-name="${esc(n)}"><span>${esc(shortName(n))}</span></button>`).join('') || none;
+  $('quickEditList').innerHTML = edit;
+  $('quickHint').hidden = $('quickReset').hidden = !inline;
+  $('quickEditBtn').textContent = inline ? '完成' : '編輯';
+  if (!inline) foldQuick();
+}
+// More than two lines: hide the rest and end line two with 展開全部
+function foldQuick() {
+  const box = $('quick'), all = [...box.querySelectorAll('[data-name]')];
+  const lines = () => new Set([...box.children].filter(e => !e.hidden).map(e => e.offsetTop)).size;
+  if (lines() <= 2) return;
+  const more = document.createElement('button');
+  more.type = 'button'; more.className = 'btn view'; more.dataset.more = ''; more.setAttribute('aria-expanded', quickAll);
+  more.innerHTML = (quickAll ? '收合' : '展開全部') + CHEV;
+  box.append(more);
+  if (quickAll) return;
+  for (let n = all.length - 1; n > 0 && lines() > 2; n--) all[n].hidden = true;
 }
 
 function totals() {
@@ -892,42 +929,35 @@ function totals() {
   });
 }
 
+// Fills the answer panel and the phone's answer bar; returns the recommended plan's id
 function renderVerdict(rows) {
-  const el = $('verdict');
   // Wording follows the date being viewed: 今天 for today, otherwise the date itself
   const now = clampDate(today()), isToday = viewDate === now, dayWord = isToday ? '今天' : '這天';
-  const eyebrow = `<p class="eyebrow">${isToday ? '今天' : mdLabel(viewDate) + ' '}建議切換</p>`;
+  const eyebrow = `${isToday ? '今天' : mdLabel(viewDate) + ' '}建議切換`;
   const remindText = viewDate < now
     ? `切換要在當天 23:59 前完成，${mdLabel(viewDate)} 已經過了，結果僅供參考。`
     : `${isToday ? '' : mdLabel(viewDate) + ' '}23:59 前到 Richart Life App 切換（正卡人操作，每天限一次）。當天 0 點起的消費都用切換後的方案計算。`;
-  const valid = state.items.filter(i => i.amt > 0);
+  const valid = state.items.some(i => i.amt > 0);
   const sorted = [...rows].sort((a, b) => b.sure - a.sure || b.opt - a.opt);
-  const best = sorted[0];
-  const max = Math.max(1, ...rows.map(r => r.opt));
-  let top;
-  if (!valid.length) {
-    top = `${eyebrow}<div class="plan-name none">先加入${dayWord}的消費</div>`;
-  } else if (best.sure === 0) {
-    top = `${eyebrow}<div class="plan-name none">哪個方案都是 0 點</div>`;
-  } else {
-    const ties = sorted.filter(r => r.sure === best.sure && r.opt === best.opt).map(r => r.plan.name);
-    top = `${eyebrow}
-      <div class="plan-name">${esc(ties.join('／'))}</div>
-      <p class="big-pts">台新Point <b>${best.sure}</b> 點</p>`;
-  }
-  const rank = rows.map(r => {
-    const closed = !planOpen(r.plan.id, viewDate);
-    const off = closed || (r.plan.id === 'holiday' && !ctx().holiday);
-    const isBest = valid.length && best.sure > 0 && r.sure === best.sure && r.opt === best.opt;
-    return `<li class="${isBest ? 'best' : ''} ${off ? 'off' : ''}">
-      <span class="pname">${esc(r.plan.name)}</span>
-      <span class="bar" aria-hidden="true"><i style="width:${(r.sure / max) * 100}%"></i></span>
-      <span class="pts num">${r.sure} 點${closed ? '<small>這天不開放</small>' : off ? '<small>非假日</small>' : ''}</span>
-    </li>`;
-  }).join('');
-  el.innerHTML = `<div class="verdict-top">${top}</div>
-    <ol class="rank">${rank}</ol>
-    <p class="remind">${remindText}${state.lv2 ? '' : '<br>目前以 LEVEL 1 計算（未設定自動扣繳）。'}</p>`;
+  const best = sorted[0], win = valid && best.sure > 0;
+  const isBest = r => win && r.sure === best.sure && r.opt === best.opt;
+  const ties = sorted.filter(isBest).map(r => r.plan.name);
+  const name = ties.length === PLANS.length ? '切哪個方案都一樣' : ties.length > 3 ? `${ties[0]} 等 ${ties.length} 個方案` : ties.join('／');
+  const none = !state.items.length ? `${dayWord}還沒有消費喔` : !valid ? '還沒輸入金額' : '哪個方案都是 0 點';
+  const isOff = r => !planOpen(r.plan.id, viewDate) ? '這天不開放' : r.plan.id === 'holiday' && !ctx().holiday ? '非假日' : '';
+  const many = ties.length > 1 ? ' many' : '';
+  $('answer').innerHTML = win
+    ? `<p class="plan${many}">${esc(name)}</p><p class="total">台新Point <b class="num">${best.sure.toLocaleString('en-US')}</b> 點</p>`
+    : `<p class="plan none">${none}</p>`;
+  $('eyebrow').textContent = $('eyebrow2').textContent = $('barEyebrow').textContent = eyebrow;
+  // Highest first; plans that can't be used that day go after others with the same points
+  $('rank').innerHTML = [...sorted].sort((a, b) => b.sure - a.sure || !!isOff(a) - !!isOff(b)).map(r => `<li class="${isBest(r) ? 'best' : ''}">
+      <span>${esc(r.plan.name)}</span><span aria-hidden="true"><i style="width:${r.sure / Math.max(1, best.sure) * 100}%"></i></span>
+      <span class="num">${r.sure.toLocaleString('en-US')} 點${isOff(r) ? `<small>${isOff(r)}</small>` : ''}</span></li>`).join('');
+  $('remind').innerHTML = remindText + (state.lv2 ? '' : '<br>目前以 LEVEL 1 計算（未設定自動扣繳）。');
+  $('barText').className = win ? many.trim() : 'many';
+  $('barText').innerHTML = win ? `${esc(name)}・<span class="num">${best.sure.toLocaleString('en-US')}</span> 點` : none;
+  $('barBtn').hidden = !win;
   return best.sure > 0 ? best.plan.id : null;
 }
 
@@ -935,8 +965,6 @@ const PAY_SHORT = {
   card: '信用卡', tspay: '台新Pay', twqr: 'TWQR', linepay: 'LINE Pay',
   plus: '全盈+Pay', tspayplus: '台新Pay+', other: '其他',
 };
-const CHEV = '<svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const shortName = n => n.replace(/（.*）/, '');
 // Why a purchase earns nothing under any plan — always one of these five short reasons
 function zeroReason(it, m, c) {
   if (!(it.amt > 0)) return '尚未輸入金額';
@@ -948,113 +976,128 @@ function zeroReason(it, m, c) {
   return otherPayWorks ? '付款方式不適用' : m.nccc ? '在聯卡小額名單上，不回饋' : '非回饋店家';
 }
 const openItems = new Set();
-const catOpenItems = new Set();   // rows whose category choices are open
+
+function fieldsHtml(it, m) {
+  const opts = PAYS.map(([k]) => `<option value="${k}"${k === it.pay ? ' selected' : ''}>${esc(PAY_SHORT[k])}</option>`).join('');
+  return `<div class="fields">
+    <label class="f money num"><span>NT$</span><input id="amt-${it.id}" data-act="amt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" value="${it.amt ? it.amt.toLocaleString('en-US') : ''}" placeholder="金額" aria-label="${esc(m.name)} 金額"></label>
+    <select class="f" id="pay-${it.id}" data-act="pay" aria-label="${esc(m.name)} 付款方式">${opts}</select></div>`;
+}
+function detailHtml(it, m, bestPlan, c) {
+  const out = [], editable = m.guess || m.custom;
+  if (editable) {
+    // The user's own and guessed shops: the four types are always there, one tap changes the type
+    out.push(`<div><p><b>這是哪種店？</b><span class="note">（${m.guess ? '工具推測，' : ''}以刷卡簽單${m.guess ? '' : '的行業別'}為準）</span></p>
+      <div class="ty" role="group" aria-label="${esc(m.name)} 的類型">${CATS.map(k => {
+        const on = !m.needsCat && k.id === m.catId;
+        return `<button type="button" data-act="cat" data-cat="${k.id}" aria-pressed="${on}"><b>${k.short}</b><small>${k.hint}</small></button>`;
+      }).join('')}</div></div>`);
+    if (m.needsCat) out.push('<p class="note">還沒選之前，先以一般店家 0.3% 計算。</p>');
+  } else {
+    out.push(`<p class="type"><span>類型：<b>${esc(kindLabel(m))}</b>${GENERIC.has(m.name) ? '' : '<span class="note">（依台新官網）</span>'}</span></p>`);
+  }
+  const warn = ncccWarn(m);
+  if (warn) out.push(`<p class="warn">${esc(warn)}</p>`);
+  // Points under each plan: plans that earn nothing are left out, plans with the same points share one line
+  const per = PLANS.map(p => ({ p, v: itemPoints(it, p.id, c).sure })).filter(y => y.v > 0).sort((u, v) => v.v - u.v);
+  const groups = [];
+  for (const y of per) { const g = groups.find(g => g.v === y.v); if (g) g.ps.push(y.p); else groups.push({ v: y.v, ps: [y.p] }); }
+  const groupLabel = (g, i) => {
+    const n = g.ps.length, names = g.ps.map(p => p.name);
+    if (n === 1) return names[0];
+    if (n === 2) return names.join('、');
+    if (groups.length === 1) return `每個方案（${n} 個）`;
+    return i === groups.length - 1 ? `其他 ${n} 個方案` : `${names[0]}、${names[1]} 等 ${n} 個方案`;
+  };
+  out.push(`<div><p class="note">各方案點數</p><ul class="per">${groups.length ? groups.map((g, i) => {
+    const best = bestPlan && g.ps.some(p => p.id === bestPlan);
+    return `<li class="${best ? 'best' : ''}"><span>${esc(groupLabel(g, i))}${best ? `<span class="tag">${viewDate === clampDate(today()) ? '今天建議' : '建議'}</span>` : ''}</span><span class="num">${g.ps.length > 1 ? '各 ' : ''}${g.v.toLocaleString('en-US')} 點</span></li>`;
+  }).join('') : `<li><span>每個方案</span><span>0 點（${zeroReason(it, m, c)}）</span></li>`}</ul></div>`);
+  out.push(`<div class="acts"><button type="button" class="link" data-act="fav" aria-pressed="${isFav(m.name)}">${isFav(m.name) ? '從常用移除' : '加入常用'}</button><button type="button" class="link" data-act="rm">移除消費</button></div>`);
+  return out.join('');
+}
 
 function renderItems(bestPlan, list = $('itemList')) {
-  const c = ctx();
+  const c = ctx(), wide = desk.matches;
   let notice = '';
-  if (state.example) notice = `<div class="notice"><span>以下是範例，改成你今天刷的消費，或清空重來。</span><button type="button" class="linkbtn" data-act="clear">清空範例</button></div>`;
-  else if (state.date !== viewDate && state.items.length) notice = `<div class="notice"><span>這份清單是 ${esc(mdLabel(state.date))} 的。</span><button type="button" class="linkbtn" data-act="clear">清空，記這天的</button></div>`;
+  if (state.example) notice = `<div class="notice"><span>以下是範例，改成你今天刷的消費，或清空重來。</span><button type="button" class="link" data-act="clear">清空範例</button></div>`;
+  else if (state.date !== viewDate && state.items.length) notice = `<div class="notice"><span>這份清單是 ${esc(mdLabel(state.date))} 的。</span><button type="button" class="link" data-act="clear">清空，記這天的</button></div>`;
   $('dateNotice').innerHTML = notice;
-
-  if (!state.items.length) { list.innerHTML = '<p class="empty">還沒有記錄。在下方輸入店家後按「加入」，或點常用店家。</p>'; return; }
+  $('clearAll').hidden = !state.items.length;
+  if (!state.items.length) { list.innerHTML = '<p class="empty note">還沒有記錄。輸入店家，或點上方的常用店家。</p>'; return; }
   const plan = bestPlan || 'pay';
-  const rows = state.items.map(it => {
-    const x = itemPoints(it, plan, c), m = x.m;
-    const src = sourceLabel(m), editable = m.guess || m.custom;
-    const tagText = tagLabel(m);
-    const catOpen = editable && (catOpenItems.has(it.id) || m.needsCat);
-    // Editable stores: the tag itself opens the category choices; picking one closes them again
-    const tag = editable
-      ? `<button type="button" class="tagbtn" data-act="cattoggle" aria-expanded="${catOpen}" aria-label="${esc(m.name)} 的類別：${esc(tagText)}，點一下修改"><span class="chip${m.excluded ? ' ex' : ''}">${esc(tagText)}${CHEV}</span></button>`
-      : `<span class="chip${m.excluded ? ' ex' : ''}">${esc(tagText)}</span>`;
-    const lines = [`<div class="d-head"><span class="d-name">${esc(m.name)}</span>${tag}</div>`];
-    if (catOpen) {
-      lines.push(`<div class="cats" role="group" aria-label="${esc(m.name)} 的類別">${CATS.map(c =>
-        `<button type="button" class="catbtn${!m.needsCat && c.id === m.catId ? ' on' : ''}" data-act="cat" data-cat="${c.id}" aria-pressed="${!m.needsCat && c.id === m.catId}">${esc(c.label)}</button>`).join('')}</div>`);
-    }
-    const warn = ncccWarn(m);
-    if (warn) lines.push(`<p class="notice d-warn">${esc(warn)}</p>`);
-    // Points under each plan: plans that earn nothing are left out, plans with the same points share one line
-    const per = PLANS.map(p => ({ p, v: itemPoints(it, p.id, c).sure })).filter(y => y.v > 0).sort((u, v) => v.v - u.v);
-    const groups = [];
-    for (const y of per) { const g = groups.find(g => g.v === y.v); if (g) g.ps.push(y.p); else groups.push({ v: y.v, ps: [y.p] }); }
-    const groupLabel = (g, i) => {
-      const n = g.ps.length, names = g.ps.map(p => p.name);
-      if (n === 1) return names[0];
-      if (n === 2) return names.join('、');
-      if (groups.length === 1) return `每個方案（${n} 個）`;
-      return i === groups.length - 1 ? `其他 ${n} 個方案` : `${names[0]}、${names[1]} 等 ${n} 個方案`;
-    };
-    lines.push(`<div class="d-sec"><p class="d-label">各方案點數</p>${groups.length
-      ? `<ul class="perplan">${groups.map((g, i) => {
-          const best = bestPlan && g.ps.some(p => p.id === bestPlan);
-          return `<li class="${best ? 'best' : ''}"><span>${esc(groupLabel(g, i))}${best ? `<small class="badge">${viewDate === clampDate(today()) ? '今天建議' : '建議'}</small>` : ''}</span><span class="num">${g.ps.length > 1 ? '各 ' : ''}${g.v} 點</span></li>`;
-        }).join('')}</ul>`
-      : `<p class="zero-msg">0 點（${zeroReason(it, m, c)}）</p>`}</div>`);
-    const flag = !!m.needsCat;
-    const fav = isFav(m.name);
-    lines.push(`<div class="acts"><button type="button" class="favi${fav ? ' on' : ''}" data-act="fav" aria-pressed="${fav}">${STAR}<span>${fav ? '已在常用（點此移除）' : '加到常用'}</span></button><button type="button" class="rm" data-act="rm">移除這筆</button></div>`);
-    const open = openItems.has(it.id);
-    const payOpts = PAYS.map(([k]) => `<option value="${k}"${k === it.pay ? ' selected' : ''}>${esc(PAY_SHORT[k])}</option>`).join('');
-    return `<div class="item${open ? ' open' : ''}" data-id="${it.id}">
-      <div class="row-main">
-        <button type="button" class="nm" data-act="toggle" aria-expanded="${open}" aria-controls="det-${it.id}" title="${esc(m.name)}">${CHEV}<span>${esc(shortName(m.name))}</span>${flag ? '<i class="dot" title="有注意事項"></i>' : ''}</button>
-        <input class="amt-in" id="amt-${it.id}" data-act="amt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" value="${it.amt || ''}" placeholder="$" aria-label="${esc(m.name)} 金額">
-        <select id="pay-${it.id}" data-act="pay" aria-label="${esc(m.name)} 付款方式">${payOpts}</select>
-        <span class="pts num${x.sure === 0 ? ' zero' : ''}">${x.sure}</span>
+  list.innerHTML = state.items.map(it => {
+    const x = itemPoints(it, plan, c), m = x.m, open = openItems.has(it.id);
+    const sub = [it.amt ? 'NT$' + it.amt.toLocaleString('en-US') : '還沒輸入金額', PAY_SHORT[it.pay]];
+    if (m.guess || m.custom) sub.push(kindLabel(m));
+    const title = esc(shortName(m.name));
+    return `<div class="item" data-id="${it.id}">
+      <div class="r">
+        <div class="n" title="${esc(m.name)}"><b>${title}</b>${wide ? '' : `<span class="note sub">${esc(sub.join('・'))}</span>`}</div>
+        ${wide ? fieldsHtml(it, m) : ''}
+        <span class="num pts">${x.sure.toLocaleString('en-US')} 點</span>
+        <button type="button" class="btn view" data-act="toggle" aria-expanded="${open}" aria-controls="det-${it.id}" aria-label="查看 ${title}">${wide ? `<span>${open ? '收合' : '查看'}</span>${CHEV}` : '查看'}</button>
       </div>
-      <div class="detail" id="det-${it.id}"${open ? '' : ' hidden'}>${lines.join('')}</div>
+      <div class="ex sheet${open ? ' on' : ''}" id="det-${it.id}" aria-label="${title}"><div class="ex-in">
+        ${wide ? '' : `<div class="line between sheet-head"><h2>${title}</h2><button type="button" class="link" data-close>完成</button></div>${fieldsHtml(it, m)}`}
+        <div class="d-body">${detailHtml(it, m, bestPlan, c)}</div>
+      </div></div>
     </div>`;
   }).join('');
-  // The points column uses the recommended plan; say so, since a store can show 0 here and earn points under another plan
-  const colNote = bestPlan ? `<p class="list-note">點數欄是切換建議的「${esc(PLAN_NAME[bestPlan])}」時的點數；點店家名稱可看其他方案。</p>` : '';
-  list.innerHTML = `<div class="cols"><span>店家</span><span>金額</span><span>付款方式</span><span>點數</span></div>${rows}${colNote}`;
 }
 
 function renderMyStores() {
   const names = Object.keys(state.custom);
   $('msPromoted').innerHTML = state.promoted.length
-    ? `<div class="notice"><span>${esc(state.promoted.join('、'))} 已列入台新官網名單，改用官方規則。</span><button type="button" class="linkbtn" data-ms="ack">知道了</button></div>` : '';
-  $('myStores').innerHTML = names.length ? names.map(n => {
+    ? `<div class="notice"><span>${esc(state.promoted.join('、'))} 已列入台新官網名單，改用官方規則。</span><button type="button" class="link" data-ms="ack">知道了</button></div>` : '';
+  $('myStores').innerHTML = names.map(n => {
     const m = storeOf(n);
-    const opts = CATS.map(c => `<option value="${c.id}"${!m.needsCat && c.id === m.catId ? ' selected' : ''}>${esc(c.label)}</option>`).join('');
+    const opts = CATS.map(c => `<option value="${c.id}"${!m.needsCat && c.id === m.catId ? ' selected' : ''}>${esc(c.short)}</option>`).join('');
     return `<div class="ms-row" data-name="${esc(n)}">
-      <span class="ms-name">${esc(n)}<small>${m.created ? '自訂新增' : '改過的推測'}</small></span>
-      <select data-ms="cat" aria-label="${esc(n)} 的類別">${m.needsCat ? '<option value="" selected disabled>未選類別</option>' : ''}${opts}</select>
-      <button type="button" class="linkbtn" data-ms="del">${m.created ? '刪除' : '還原推測'}</button>
+      <span class="ms-name">${esc(n)}${m.created ? '' : '<small>改過的推測</small>'}</span>
+      <select class="f" data-ms="cat" aria-label="${esc(n)} 的類型">${m.needsCat ? '<option value="" selected disabled>還沒選</option>' : ''}${opts}</select>
+      <button type="button" class="btn" data-ms="del">${m.created ? '刪除' : '還原'}</button>
     </div>`;
-  }).join('') : '<p class="ms-hint">還沒有自訂的店家。</p>';
-  if (!$('msCat').options.length) $('msCat').innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+  }).join('');
+  if (!$('msCat').options.length) $('msCat').innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.short)}</option>`).join('');
 }
 
 function renderAll() {
+  // Rows are rebuilt, so remember which control had focus and how far the open sheet was scrolled
+  const a = document.activeElement, row = a && a.closest('.item');
+  const back = row && `.item[data-id="${row.dataset.id}"] ` + (a.id ? '#' + a.id : `[data-act="${a.dataset.act}"]${a.dataset.cat ? `[data-cat="${a.dataset.cat}"]` : ''}`);
+  const inItem = sheet && sheet.closest('.item'), top = sheet ? sheet.scrollTop : 0;
   renderToggles();
   renderMyStores();
   renderDay();
   renderQuick();
-  const best = renderVerdict(totals());
-  renderItems(best);
+  renderItems(renderVerdict(totals()));
+  if (inItem) {
+    sheet = document.getElementById(sheet.id);
+    if (sheet) { sheet.scrollTop = top; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); }
+    opener = sheet && sheet.closest('.item').querySelector('[data-act="toggle"]');
+  }
+  const el = back && document.querySelector(back);
+  if (el) el.focus({ preventScroll: true });
   if (lookupMerchant) renderMatrix(lookupMerchant);
   save();
 }
 
-// While typing, swap in only the parts of each row that changed (name flag, points, details);
+// While typing, swap in only the parts of each row that changed (summary, points, details);
 // the amount fields and selects stay untouched, so focus and caret never move
 function softRender() {
   const best = renderVerdict(totals());
   const tmp = document.createElement('div');
   renderItems(best, tmp);
   const live = $('itemList').querySelectorAll('.item'), next = tmp.querySelectorAll('.item');
-  if (live.length !== next.length) renderItems(best);
-  else next.forEach((n, i) => ['.nm', '.pts', '.detail'].forEach(sel => live[i].querySelector(sel).replaceWith(n.querySelector(sel))));
+  next.forEach((n, i) => ['.sub', '.pts', '.d-body'].forEach(sel => { const now = live[i].querySelector(sel); if (now) now.replaceWith(n.querySelector(sel)); }));
   save();
 }
 
-// ---------- Lookup matrix ----------
-let lookupMerchant = null;
+// ---------- Shop lookup ----------
+let lookupMerchant = null, tableOpen = false;
 function renderMatrix(picked) {
-  const c = ctx(), m = getM(picked.name);   // look it up again: the date or category may have changed
+  const c = ctx(), m = getM(picked.name);   // look it up again: the date or type may have changed
   const cols = ['card', 'tspay', 'twqr', 'linepay'];
   const rows = PLANS.map(p => cols.map(pay => {
     const r = evaluate(m, pay, planOpen(p.id, c.date) ? p.id : 'none', c);
@@ -1071,36 +1114,34 @@ function renderMatrix(picked) {
     }));
     return best;
   };
-  const describe = (b, withPay) => {
-    if (b.v <= 0) return '沒有回饋';
-    const byPlan = new Map();
-    b.combos.forEach(([p, pay]) => { if (!byPlan.has(p.name)) byPlan.set(p.name, []); byPlan.get(p.name).push(PAY_SHORT[pay]); });
-    if (byPlan.size > 3) return `切哪個方案都一樣，${fmtRate(b.v)}`;
-    return [...byPlan].map(([pn, ps]) => `切 ${pn}${withPay ? `，用 ${ps.join('／')}` : ''}`).join('；或 ') + `，${fmtRate(b.v)}`;
+  const card = (label, b, withPay) => {
+    let title = '沒有回饋', sub = '';
+    if (b.v > 0) {
+      const byPlan = new Map();
+      b.combos.forEach(([p, pay]) => { if (!byPlan.has(p.name)) byPlan.set(p.name, []); byPlan.get(p.name).push(PAY_SHORT[pay]); });
+      const pays = [...byPlan.values()].map(v => v.join('／'));
+      title = `${byPlan.size > 3 ? '切哪個方案都一樣' : esc([...byPlan.keys()].join('／'))}・<span class="num">${fmtRate(b.v)}</span>`;
+      if (withPay && byPlan.size <= 3) sub = pays.every(v => v === pays[0]) ? `用${pays[0]} 付款` : [...byPlan].map(([n, v]) => `${n}：用${v.join('／')} 付款`).join('<br>');
+    }
+    return `<div class="card"><span class="note">${label}</span><b>${title}</b>${sub ? `<p>${sub}</p>` : ''}</div>`;
   };
-  const all = bestOf(cols), cardOnly = bestOf(['card']);
-  const favLabel = isFav(m.name) ? '已在常用（點此移除）' : '加到常用店家';
-  const topRate = all.v;
-  const body = PLANS.map((p, i) => `<tr><td>${esc(p.name)}${!planOpen(p.id, c.date) ? ' <small class="why">這天不開放</small>' : p.id === 'holiday' && !c.holiday ? ' <small class="why">非假日</small>' : ''}</td>${rows[i].map(v => {
-    const cls = v.opt > v.sure ? 'm' : v.sure === 0 ? 'z' : v.sure === topRate ? 'top' : '';
-    const txt = v.opt > v.sure ? `${fmtRate(v.sure)} <small>(${fmtRate(v.opt)}?)</small>` : fmtRate(v.sure);
-    return `<td class="num ${cls}">${txt}</td>`;
+  const all = bestOf(cols), cardOnly = bestOf(['card']), two = cardOnly.v !== all.v;
+  const body = PLANS.map((p, i) => `<tr><td>${esc(p.name)}${!planOpen(p.id, c.date) ? ' <small>這天不開放</small>' : p.id === 'holiday' && !c.holiday ? ' <small>非假日</small>' : ''}</td>${rows[i].map(v => {
+    const cls = v.opt > v.sure ? '' : v.sure === 0 ? 'z' : v.sure === all.v ? 'top' : '';
+    return `<td class="num ${cls}">${fmtRate(v.sure)}${v.opt > v.sure ? ` <small>(${fmtRate(v.opt)}?)</small>` : ''}</td>`;
   }).join('')}</tr>`).join('');
-  $('matrix').innerHTML = `<div style="margin-top:14px"><p class="m-title">${esc(m.name)} <span class="chip">${esc(tagLabel(m))}</span><button type="button" class="linkbtn m-fav" data-favm="${esc(m.name)}">${favLabel}</button></p></div>
-    <div class="best-way">
-      <div><span class="lbl">最划算</span><b>${esc(describe(all, true))}</b></div>
-      ${cardOnly.v !== all.v ? `<div><span class="lbl">只能刷卡時</span>${esc(describe(cardOnly, false))}</div>` : ''}
-    </div>
-    ${m.note ? `<p class="m-note">${esc(m.note)}</p>` : ''}
-    ${ncccWarn(m) ? `<p class="notice d-warn">${esc(ncccWarn(m))}</p>` : ''}
-    <details class="full-table"${tableOpen ? ' open' : ''}><summary>看完整回饋率表（8 個方案 × 4 種付款方式）</summary>
-      <div class="matrix-wrap"><table>
+  const warn = ncccWarn(m);
+  $('matrix').innerHTML = `<div class="line between look-head"><div><h3>${esc(shortName(m.name))}</h3><p class="note">${esc(tagLabel(m))}</p></div><button type="button" class="btn" data-favm="${esc(m.name)}">${isFav(m.name) ? '從常用移除' : '加入常用'}</button></div>
+    <div class="best2${two ? ' two' : ''}">${card('最划算', all, true)}${two ? card('只能刷卡時', cardOnly, false) : ''}</div>
+    ${warn ? `<p class="warn look-note">${esc(warn)}</p>` : ''}
+    ${m.note ? `<p class="note look-note">${esc(m.note)}</p>` : ''}
+    <details class="fq solo"${tableOpen ? ' open' : ''}><summary><h3>完整回饋率表</h3></summary>
+      <div class="fa"><div class="wrap"><table class="rates">
         <thead><tr><th>方案</th>${cols.map(k => `<th>${esc(PAY_SHORT[k])}</th>`).join('')}</tr></thead>
         <tbody>${body}</tbody></table></div>
-      ${c.lp && c.lv2 ? `<p class="m-note">LINE Pay 欄已含加碼券 ${couponOf(c.date).rate}%。</p>` : ''}
+      ${c.lp && c.lv2 ? `<p class="note">LINE Pay 欄已含加碼券 ${couponOf(c.date).rate}%。</p>` : ''}</div>
     </details>`;
 }
-let tableOpen = false;
 
 // ---------- Search ----------
 function search(q) {
@@ -1114,19 +1155,19 @@ function makeSearch(input, box, onPick, opts = {}) {
   const close = () => { box.hidden = true; box.innerHTML = ''; };
   const show = () => {
     const q = input.value.trim();
-    if (!q) return close();
+    if (!q || (opts.current && q === opts.current())) return close();
     const res = search(q).slice(0, 8);
     box.innerHTML = res.length
-      ? res.map(m => `<div class="row"><button type="button" class="pick" data-name="${esc(m.name)}"><span>${esc(m.name)}</span><small>${esc(tagLabel(m))}</small></button></div>`).join('')
-      : `<p class="nohit">找不到相符的店家${opts.manual ? '。按「加入」會用你輸入的名稱新增，再到清單裡選類別' : ''}。</p>`;
+      ? res.map(m => `<button type="button" data-name="${esc(m.name)}"><span>${esc(m.name)}</span><small>${esc(tagLabel(m))}</small></button>`).join('')
+      : `<p>找不到這家店</p>${opts.manual ? `<button type="button" data-new><b>新增「${esc(q)}」</b><span aria-hidden="true">＋</span></button>` : ''}`;
     // Also say when NCCC's small-payment list has branches starting with what was typed
     const hits = res.some(m => m.nccc || m.excluded) ? [] : ncccHits(q);
-    if (hits.length) box.innerHTML += `<p class="nohit">聯卡小額名單（${esc(NCCC.asOf)}）有 ${ncccBranches(hits)} 間以「${esc(q)}」開頭的分店，這些分店不回饋。例如：${esc(hits.slice(0, 3).map(i => NCCC.names[i]).join('、'))}</p>`;
+    if (hits.length) box.innerHTML += `<p>聯卡小額名單（${esc(NCCC.asOf)}）有 ${ncccBranches(hits)} 間以「${esc(q)}」開頭的分店，這些分店不回饋。例如：${esc(hits.slice(0, 3).map(i => NCCC.names[i]).join('、'))}</p>`;
     box.hidden = false;
   };
   input.addEventListener('input', () => { delete input.dataset.pick; show(); });
   // Coming back to the bar (focus or tap) shows suggestions for whatever text is still there
-  input.addEventListener('focus', show);
+  input.addEventListener('focus', () => { if (opts.current) input.select(); show(); });
   input.addEventListener('click', () => { if (box.hidden) show(); });
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter' && opts.manual) {
@@ -1143,38 +1184,56 @@ function makeSearch(input, box, onPick, opts = {}) {
   });
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fav) {
-      // Update the star in place so the suggestion list stays open
-      toggleFav(b.dataset.fav);
-      const on = isFav(b.dataset.fav);
-      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.title = on ? '從常用移除' : '加到常用';
-      return;
-    }
+    if ('new' in b.dataset) { close(); opts.submit(); return; }
     if (opts.manual) {
       // Suggestions are stores the tool knows, so tapping one adds it at once (no second tap on 加入)
       input.value = b.dataset.name; input.dataset.pick = b.dataset.name; close();
       opts.submit();
       return;
     }
-    onPick(getM(b.dataset.name)); input.value = ''; close();
+    onPick(getM(b.dataset.name)); close();
   });
   document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== input) close(); });
 }
 
+// ---------- Details of one purchase: grows in place on wide screens, bottom sheet elsewhere ----------
+const rowOf = id => document.querySelector(`.item[data-id="${id}"]`);
+function setOpen(id, open, focus) {
+  const row = rowOf(id); if (!row) return;
+  const box = row.querySelector('.ex'), btn = row.querySelector('[data-act="toggle"]');
+  if (open) openItems.add(id); else openItems.delete(id);
+  btn.setAttribute('aria-expanded', open);
+  if (desk.matches) {
+    btn.firstElementChild.textContent = open ? '收合' : '查看';
+    void box.offsetHeight;
+    box.classList.toggle('on', open);
+  } else if (open) {
+    openSheet(box, { from: btn, focus, closed: () => { openItems.delete(id); const r = rowOf(id); if (r) r.querySelector('[data-act="toggle"]').setAttribute('aria-expanded', false); } });
+  }
+}
+
 function addItem(m) {
-  if (state.example) { state.items = []; state.example = false; }
+  if (state.example) { state.items = []; state.example = false; openItems.clear(); }
   state.date = viewDate;
   const id = Date.now() + Math.floor(Math.random() * 1000);
   state.items.push({ id, name: m.name, amt: 0, pay: m.defaultPay || 'card' });
-  // Stores whose category can be changed open right away so the category can be checked
-  if (m.guess || m.custom) openItems.add(id);
   renderAll();
-  const el = $('amt-' + id); if (el) el.focus();
+  const amt = $('amt-' + id);
+  // Phones type the amount in the sheet. On wide screens only stores whose type can be changed open right away
+  if (!desk.matches) setOpen(id, true, amt);
+  else { if (m.guess || m.custom) setOpen(id, true); amt.focus(); }
 }
 
 // ---------- Events ----------
 $('lv2').addEventListener('change', e => { state.lv2 = e.target.checked; renderAll(); });
-// 我的店家
+$('setBtn').addEventListener('click', () => {
+  const el = $('settings'), b = $('setBtn');
+  if (desk.matches) { b.setAttribute('aria-expanded', el.classList.toggle('on')); return; }
+  b.setAttribute('aria-expanded', true);
+  openSheet(el, { from: b, closed: () => b.setAttribute('aria-expanded', false) });
+});
+$('barBtn').addEventListener('click', () => openSheet($('verdict'), { from: $('barBtn') }));
+// My stores
 $('myStores').addEventListener('change', e => {
   const s = e.target.closest('[data-ms="cat"]'); if (!s) return;
   state.custom[s.closest('.ms-row').dataset.name] = { cat: s.value };
@@ -1191,7 +1250,7 @@ $('msAdd').addEventListener('click', () => {
   const n = $('msName').value.trim(), msg = $('msMsg');
   if (!n) return;
   const ex = BY_NAME.get(n);
-  if (ex && !ex.guess) { msg.textContent = `「${n}」在台新官網名單內，規則不能改。`; msg.hidden = false; return; }
+  if (ex && !ex.guess) { msg.textContent = `「${n}」在台新官網名單內，類型不能改。`; msg.hidden = false; return; }
   state.custom[n] = { cat: $('msCat').value };
   $('msName').value = ''; $('msAdd').disabled = true;
   msg.textContent = `已新增「${n}」，之後搜尋就找得到。`; msg.hidden = false;
@@ -1200,55 +1259,30 @@ $('msAdd').addEventListener('click', () => {
 $('lpcoupon').addEventListener('change', e => { state.lpMonths[viewDate.slice(0, 7)] = e.target.checked; renderAll(); });
 $('day').addEventListener('change', e => { if (e.target.value) { viewDate = clampDate(e.target.value); renderAll(); } });
 $('toToday').addEventListener('click', () => { viewDate = clampDate(today()); renderAll(); });
-function clearAll() { state.items = []; state.example = false; state.date = viewDate; renderAll(); }
+function clearAll() { state.items = []; state.example = false; state.date = viewDate; openItems.clear(); renderAll(); }
 $('clearAll').addEventListener('click', clearAll);
 $('dateNotice').addEventListener('click', e => { if (e.target.closest('[data-act="clear"]')) clearAll(); });
 
 // Run a change, then scroll back so the given row stays where it was on screen
 function keepRowInPlace(id, change) {
-  const row = () => document.querySelector(`.item[data-id="${id}"]`);
-  const before = row() && row().getBoundingClientRect().top;
+  const before = rowOf(id).getBoundingClientRect().top;
   change();
-  const after = row() && row().getBoundingClientRect().top;
-  if (before != null && after != null && after !== before) window.scrollBy(0, after - before);
+  const after = rowOf(id).getBoundingClientRect().top;
+  if (desk.matches && after !== before) window.scrollBy(0, after - before);
 }
 $('itemList').addEventListener('click', e => {
-  const t = e.target.closest('[data-act="toggle"]');
-  if (t) {
-    const item = t.closest('.item'), id = +item.dataset.id;
-    keepRowInPlace(id, () => {
-      const open = !openItems.has(id);
-      if (open) openItems.add(id); else openItems.delete(id);
-      item.classList.toggle('open', open);
-      t.setAttribute('aria-expanded', open);
-      $('det-' + id).hidden = !open;
-    });
-    return;
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = +b.closest('.item').dataset.id, it = state.items.find(i => i.id === id), act = b.dataset.act;
+  if (act === 'toggle') setOpen(id, !openItems.has(id));
+  if (act === 'cat') keepRowInPlace(id, () => { state.custom[it.name] = { cat: b.dataset.cat }; renderAll(); });
+  if (act === 'fav') keepRowInPlace(id, () => { toggleFav(it.name); renderAll(); });
+  if (act === 'rm') {
+    closeSheet(false);
+    openItems.delete(id);
+    state.items = state.items.filter(i => i.id !== id);
+    if (!state.items.length) state.example = false;
+    renderAll();
   }
-  const tg = e.target.closest('[data-act="cattoggle"]');
-  if (tg) {
-    const id = +tg.closest('.item').dataset.id;
-    keepRowInPlace(id, () => { if (catOpenItems.has(id)) catOpenItems.delete(id); else catOpenItems.add(id); renderAll(); });
-    return;
-  }
-  const cb = e.target.closest('[data-act="cat"]');
-  if (cb) {
-    const id = +cb.closest('.item').dataset.id, it = state.items.find(i => i.id === id);
-    keepRowInPlace(id, () => { state.custom[it.name] = { cat: cb.dataset.cat }; catOpenItems.delete(id); renderAll(); });
-    return;
-  }
-  const f = e.target.closest('[data-act="fav"]');
-  if (f) {
-    const id = +f.closest('.item').dataset.id, it = state.items.find(i => i.id === id);
-    keepRowInPlace(id, () => { toggleFav(it.name); renderAll(); });
-    return;
-  }
-  const b = e.target.closest('[data-act="rm"]'); if (!b) return;
-  const id = +b.closest('.item').dataset.id;
-  openItems.delete(id);
-  state.items = state.items.filter(i => i.id !== id);
-  if (!state.items.length) state.example = false;
-  renderAll();
 });
 $('itemList').addEventListener('input', e => {
   if (e.target.dataset.act !== 'amt') return;
@@ -1260,6 +1294,11 @@ $('itemList').addEventListener('input', e => {
   state.example = false; state.date = viewDate;
   softRender();
 });
+// Plain digits while editing, thousands separator when done
+$('itemList').addEventListener('focusin', e => { if (e.target.dataset.act === 'amt') e.target.value = e.target.value.replace(/\D/g, ''); });
+$('itemList').addEventListener('focusout', e => { if (e.target.dataset.act === 'amt' && e.target.value) e.target.value = (+e.target.value.replace(/\D/g, '')).toLocaleString('en-US'); });
+// The keyboard's done key: closes the sheet on phones
+$('itemList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.act === 'amt') { e.target.blur(); closeSheet(); } });
 $('itemList').addEventListener('change', e => {
   if (e.target.dataset.act !== 'pay') return;
   const it = state.items.find(i => i.id === +e.target.closest('.item').dataset.id);
@@ -1267,31 +1306,45 @@ $('itemList').addEventListener('change', e => {
   softRender();
 });
 
-$('quick').addEventListener('click', e => {
+const quickClick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.rm) toggleFav(b.dataset.rm);
+  if ('more' in b.dataset) { quickAll = !quickAll; renderQuick(); const m = $('quick').querySelector('[data-more]'); if (m) m.focus({ preventScroll: true }); }
+  else if (b.dataset.rm) { toggleFav(b.dataset.rm); renderAll(); }
   else addItem(getM(b.dataset.name));
+};
+$('quick').addEventListener('click', quickClick);
+$('quickEditList').addEventListener('click', quickClick);
+$('quickEditBtn').addEventListener('click', () => {
+  if (desk.matches) { quickEditing = !quickEditing; renderQuick(); }
+  else openSheet($('quickEdit'), { from: $('quickEditBtn') });
 });
-$('quickReset').addEventListener('click', () => { state.quick = [...QUICK]; renderAll(); });
-$('matrix').addEventListener('click', e => { const b = e.target.closest('[data-favm]'); if (b) toggleFav(b.dataset.favm); });
+for (const id of ['quickReset', 'quickReset2']) $(id).addEventListener('click', () => { state.quick = [...QUICK]; renderAll(); });
+$('matrix').addEventListener('click', e => { const b = e.target.closest('[data-favm]'); if (b) { toggleFav(b.dataset.favm); renderAll(); } });
 // 'toggle' does not bubble, so listen in the capture phase to remember whether the full table is open
-$('matrix').addEventListener('toggle', e => { if (e.target.classList.contains('full-table')) tableOpen = e.target.open; }, true);
+$('matrix').addEventListener('toggle', e => { tableOpen = e.target.open; }, true);
 
-makeSearch($('addSearch'), $('addSugg'), addItem, { manual: true, submit: () => { syncAddBtn(); $('addBtn').click(); } });
-// 加入 adds whatever is in the search bar: the picked suggestion, an exact name, the best match, or 其他一般店家
-const syncAddBtn = () => { $('addBtn').disabled = !$('addSearch').value.trim(); };
-$('addSearch').addEventListener('input', syncAddBtn);
-$('addSearch').addEventListener('change', syncAddBtn);
+// Crossing the breakpoint: close whatever is open and draw the other layout
+desk.addEventListener('change', () => {
+  closeSheet(false); openItems.clear(); quickEditing = false;
+  document.querySelectorAll('.sheet.on').forEach(s => s.classList.remove('on'));
+  $('setBtn').setAttribute('aria-expanded', false);
+  renderAll();
+});
+let lastWidth = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; renderQuick(); } });
+
+makeSearch($('addSearch'), $('addSugg'), addItem, { manual: true, submit: () => $('addBtn').click() });
+// 加入 adds whatever is in the search bar: the picked suggestion, an exact name, or a new store of the user's own
 $('addBtn').addEventListener('click', () => {
   const input = $('addSearch'), q = input.value.trim();
-  if (!q) return;
-  // A picked suggestion or an exact name uses that store; any other text becomes the user's own store
+  if (!q) { input.focus(); return; }
   let m = findByName(input.dataset.pick || q);
   if (!m) { state.custom[q] = { cat: 'general', needsCat: true }; m = getM(q); }
-  input.value = ''; delete input.dataset.pick; syncAddBtn(); $('addSugg').hidden = true;
+  input.value = ''; delete input.dataset.pick; $('addSugg').hidden = true;
   addItem(m);
 });
-makeSearch($('lookSearch'), $('lookSugg'), m => { lookupMerchant = m; renderMatrix(m); });
+const setLookup = m => { lookupMerchant = m; $('lookSearch').value = m.name; renderMatrix(m); };
+makeSearch($('lookSearch'), $('lookSugg'), m => { setLookup(m); $('lookSearch').blur(); }, { current: () => lookupMerchant && lookupMerchant.name });
 
 // ---------- NCCC small-payment list (nccc.json, loaded in the background; the page works without it) ----------
 let NCCC = null;
@@ -1315,7 +1368,7 @@ function ncccWarn(m) {
   const n = ncccCount.get(key);
   if (!n) return '';
   return `聯卡中心小額支付名單（${NCCC.asOf}）有 ${n} 間名稱以「${key}」開頭的分店，這些分店的消費不回饋。`
-    + ((m.guess || m.custom) ? '若你去的是其中一間，請把類別改成「非回饋店家」。' : '若你去的是其中一間，可能沒有點數，請以 Richart Life App 入帳為準。');
+    + ((m.guess || m.custom) ? '若你去的是其中一間，請把類型改成「沒有回饋」。' : '若你去的是其中一間，可能沒有點數，請以 Richart Life App 入帳為準。');
 }
 fetch('nccc.json')
   .then(r => (r.ok ? r.json() : null))
@@ -1331,7 +1384,7 @@ fetch('nccc.json')
   .catch(() => {});
 
 $('rulesDate').textContent = R.checked;
-lookupMerchant = BY_NAME.get('一般餐廳（實體店）');
+setLookup(BY_NAME.get('一般餐廳（實體店）'));
 renderAll();
 
 // ---------- Update check ----------
@@ -1353,7 +1406,7 @@ $('updBtn').addEventListener('click', async () => {
     } else {
       msg.textContent = `有新版本（規則抓取日 ${nr.checked}）`;
       const go = document.createElement('button');
-      go.type = 'button'; go.className = 'linkbtn'; go.textContent = '立即更新';
+      go.type = 'button'; go.className = 'link'; go.textContent = '立即更新';
       // A new query string skips the browser's cached copy of the page; saved records are kept
       go.addEventListener('click', () => location.replace(location.pathname + '?v=' + encodeURIComponent(v.version + '_' + nr.version)));
       msg.append(go);
