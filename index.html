@@ -276,13 +276,6 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
 .opt+.opt{border-top:1px solid var(--line)}
 .opt input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--tx)}
 .opt small{display:block;font-size:var(--fs-small);color:var(--tx2)}
-.mine h3{font-size:var(--fs-body)}
-.ms-row,.ms-add{display:grid;grid-template-columns:minmax(0,1fr) 8rem auto;gap:var(--sp-2);align-items:center;margin-top:var(--sp-2)}
-.ms-row select:last-child{grid-column:2/-1}
-.ms-name{line-height:1.35;overflow-wrap:anywhere}
-.ms-name small{display:block;font-size:var(--fs-small);color:var(--tx2)}
-.mine .f{padding-left:12px}
-.mine select.f{padding-right:28px}
 
 @keyframes fade{from{opacity:0}}
 
@@ -303,7 +296,6 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
   .sheet-head h2{font-size:var(--fs-title);overflow-wrap:anywhere}
   .fields{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--sp-3);margin:var(--sp-2) 0 var(--sp-3)}
   .type{display:flex;align-items:center;min-height:56px;border-block:1px solid var(--line)}
-  .mine{border-top:1px solid var(--line);padding-top:var(--sp-3)}
   #verdict .eyebrow{display:none}
   #verdict .plan{margin-top:0}
   #quickEdit .btn.full{width:100%}
@@ -328,8 +320,9 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
   .ex-in,.setp-in{overflow:hidden;min-height:0}
   .d-body{margin-bottom:14px;padding:14px 16px 4px;border-radius:var(--r-ctl);background:var(--inset)}
   .setp{background:var(--card)}
-  .setg{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:12px var(--gut) 28px;border-bottom:1px solid var(--fill-line)}
-  .mine{padding-top:12px}
+  .setg>div{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+  .opt+.opt{border-top:0}
+  .setg{padding:12px var(--gut) 20px;border-bottom:1px solid var(--fill-line)}
 }
 @media (min-width:1200px){.page{grid-template-columns:minmax(0,1fr) 380px;gap:40px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important;animation:none!important}}
@@ -348,18 +341,6 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
     <div>
       <label class="opt" for="lv2"><input type="checkbox" id="lv2"><span>已設定台新帳戶自動扣繳（LEVEL 2）<small>沒設定時，各方案加碼最高 1.3%</small></span></label>
       <label class="opt" for="lpcoupon"><input type="checkbox" id="lpcoupon"><span><span id="lpText">LINE Pay 加碼券</span><small id="lpSmall"></small></span></label>
-    </div>
-    <div class="mine">
-      <h3>我的店家</h3>
-      <p class="note">你新增的店家，以及改過類型的店家</p>
-      <div id="msPromoted"></div>
-      <div id="myStores"></div>
-      <div class="ms-add">
-        <input id="msName" class="f" type="text" placeholder="新增店家名稱" autocomplete="off" aria-label="新增店家名稱">
-        <select id="msCat" class="f" aria-label="新店家的類型"></select>
-        <button type="button" class="btn" id="msAdd" disabled>新增</button>
-      </div>
-      <p class="note" id="msMsg" aria-live="polite" hidden></p>
     </div>
   </div>
 </div></section>
@@ -468,7 +449,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
         <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷在 2026/7/8–2027/3/31 開放；LINE Pay 加碼券 2026/7–12 月加 1.5%、2027/1–3 月加 0.7%，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">2026 年活動頁</a>；2027 年的辦法寫在官網權益頁）。</li>
         <li>實際是否算進指定通路，以刷卡簽單上的商店名稱與行業別為準，不是看發票。</li>
         <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類型是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
-        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「設定 → 我的店家」可以修改類型。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
+        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「今日消費」點「查看」可以改類型。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
       </ul></div></details>
       </div>
       <p class="small src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
@@ -1048,29 +1029,13 @@ function renderItems(bestPlan, list = $('itemList')) {
   }).join('');
 }
 
-function renderMyStores() {
-  const names = Object.keys(state.custom);
-  $('msPromoted').innerHTML = state.promoted.length
-    ? `<div class="notice"><span>${esc(state.promoted.join('、'))} 已列入台新官網名單，改用官方規則。</span><button type="button" class="link" data-ms="ack">知道了</button></div>` : '';
-  $('myStores').innerHTML = names.map(n => {
-    const m = storeOf(n);
-    const opts = CATS.map(c => `<option value="${c.id}"${!m.needsCat && c.id === m.catId ? ' selected' : ''}>${esc(c.short)}</option>`).join('');
-    return `<div class="ms-row" data-name="${esc(n)}">
-      <span class="ms-name">${esc(n)}${m.created ? '' : '<small>改過的推測</small>'}</span>
-      <select class="f" data-ms="cat" aria-label="${esc(n)} 的類型">${m.needsCat ? '<option value="" selected disabled>還沒選</option>' : ''}${opts}</select>
-      ${m.created ? '' : '<button type="button" class="btn" data-ms="undo">還原</button>'}
-    </div>`;
-  }).join('');
-  if (!$('msCat').options.length) $('msCat').innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.short)}</option>`).join('');
-}
-
 function renderAll() {
   // Rows are rebuilt, so remember which control had focus and how far the open sheet was scrolled
   const a = document.activeElement, row = a && a.closest('.item');
   const back = row && `.item[data-id="${row.dataset.id}"] ` + (a.id ? '#' + a.id : `[data-act="${a.dataset.act}"]${a.dataset.cat ? `[data-cat="${a.dataset.cat}"]` : ''}`);
   const inItem = sheet && sheet.closest('.item'), top = sheet ? sheet.scrollTop : 0;
   renderToggles();
-  renderMyStores();
+
   renderDay();
   renderQuick();
   renderItems(renderVerdict(totals()));
@@ -1235,29 +1200,6 @@ $('setBtn').addEventListener('click', () => {
   openSheet(el, { from: b, closed: () => b.setAttribute('aria-expanded', false) });
 });
 $('barBtn').addEventListener('click', () => openSheet($('verdict'), { from: $('barBtn') }));
-// My stores
-$('myStores').addEventListener('change', e => {
-  const s = e.target.closest('[data-ms="cat"]'); if (!s) return;
-  state.custom[s.closest('.ms-row').dataset.name] = { cat: s.value };
-  renderAll();
-});
-$('settings').addEventListener('click', e => {
-  const b = e.target.closest('button[data-ms]'); if (!b) return;
-  if (b.dataset.ms === 'ack') state.promoted = [];
-  if (b.dataset.ms === 'undo') delete state.custom[b.closest('.ms-row').dataset.name];
-  renderAll();
-});
-$('msName').addEventListener('input', () => { $('msAdd').disabled = !$('msName').value.trim(); $('msMsg').hidden = true; });
-$('msAdd').addEventListener('click', () => {
-  const n = $('msName').value.trim(), msg = $('msMsg');
-  if (!n) return;
-  const ex = BY_NAME.get(n);
-  if (ex && !ex.guess) { msg.textContent = `「${n}」在台新官網名單內，類型不能改。`; msg.hidden = false; return; }
-  state.custom[n] = { cat: $('msCat').value };
-  $('msName').value = ''; $('msAdd').disabled = true;
-  msg.textContent = `已新增「${n}」，之後搜尋就找得到。`; msg.hidden = false;
-  renderAll();
-});
 $('lpcoupon').addEventListener('change', e => { state.lpMonths[viewDate.slice(0, 7)] = e.target.checked; renderAll(); });
 $('day').addEventListener('change', e => { if (e.target.value) { viewDate = clampDate(e.target.value); renderAll(); } });
 $('toToday').addEventListener('click', () => { viewDate = clampDate(today()); renderAll(); });
