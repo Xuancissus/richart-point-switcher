@@ -141,12 +141,16 @@ input[type=date].f{width:auto;min-width:10.4em}
 
 /* ---- Banner ---- */
 .hd{background:var(--red);color:var(--on-red);padding:env(safe-area-inset-top,0px) var(--gut) 0}
-.hd-in{display:flex;align-items:center;min-height:var(--tap)}
-.hd svg{height:20px;width:auto;margin-right:var(--sp-2);flex:none}
-.hd h1{font-size:var(--fs-name)}
-.hd small{font-size:var(--fs-note);margin-left:10px}
-.hd .link{margin-left:auto}
+.hd-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-2);padding:10px 0 8px}
+.hd svg{height:20px;width:auto}
+.hd h1{font-size:var(--fs-name);line-height:1.3}
+.hd-sub{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--sp-2);font-size:var(--fs-small);line-height:1.5}
+/* 48px touch area without making the header taller */
+.hd-sub .link{margin:-14px 0;padding:0;font-size:inherit;text-align:left}
+#setBtn{grid-column:3;grid-row:1/3}
 .hd :focus-visible{outline-color:var(--on-red);outline-offset:-3px}
+
+.money input:focus::placeholder{color:transparent}
 
 /* ---- Tabs (phones only) ---- */
 .seg{display:flex;margin:var(--sp-5) var(--gut) var(--sp-3);padding:3px;background:var(--tab);border-radius:12px}
@@ -257,7 +261,6 @@ input[type=date].f{width:auto;min-width:10.4em}
 .fa a{color:inherit;overflow-wrap:anywhere}
 .solo{border-bottom:1px solid var(--line)}
 .src{margin-top:var(--sp-3)}
-.foot{margin-top:var(--sp-3);flex-wrap:wrap}
 .wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:var(--fs-note)}
 th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -275,6 +278,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
 .opt small{display:block;font-size:var(--fs-small);color:var(--tx2)}
 .mine h3{font-size:var(--fs-body)}
 .ms-row,.ms-add{display:grid;grid-template-columns:minmax(0,1fr) 8rem auto;gap:var(--sp-2);align-items:center;margin-top:var(--sp-2)}
+.ms-row select:last-child{grid-column:2/-1}
 .ms-name{line-height:1.35;overflow-wrap:anywhere}
 .ms-name small{display:block;font-size:var(--fs-small);color:var(--tx2)}
 .mine .f{padding-left:12px}
@@ -308,7 +312,6 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
 /* ===== Desktop: one page, answer on the right, everything opens in place ===== */
 @media (min-width:1024px){
   body{--gut:max(32px,calc(50% - 580px))}
-  .hd-in{min-height:64px}
   .seg,.bar,.dim,.sheet-head,#quickEdit{display:none}
   .page{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;padding:var(--sp-6) var(--gut) var(--sp-10)}
   .main{padding:0}
@@ -334,7 +337,8 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
 </head>
 <body>
 <header class="hd"><div class="hd-in">
-  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 256"><rect width="386" height="256" rx="30" fill="#EAEDEF"/><path fill="#55595A" d="M0 37h386v48H0z"/><g fill="#9FA3A4"><rect x="45" y="208" width="65" height="14" rx="7"/><rect x="122" y="208" width="65" height="14" rx="7"/></g><path fill="#D70C18" stroke="#D70C18" stroke-width="12" stroke-linejoin="round" d="M273 180l33 17 33-17v36l-33-17-33 17z"/></svg><h1>權益聰明切</h1><small>非官方</small>
+  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 256"><rect width="386" height="256" rx="30" fill="#EAEDEF"/><path fill="#55595A" d="M0 37h386v48H0z"/><g fill="#9FA3A4"><rect x="45" y="208" width="65" height="14" rx="7"/><rect x="122" y="208" width="65" height="14" rx="7"/></g><path fill="#D70C18" stroke="#D70C18" stroke-width="12" stroke-linejoin="round" d="M273 180l33 17 33-17v36l-33-17-33 17z"/></svg><h1>權益聰明切</h1>
+  <p class="hd-sub"><span>非官方・更新日期 <span id="rulesDate">2026/12/23</span></span><button type="button" class="link" id="updBtn">檢查更新</button><span class="sr" id="updMsg" aria-live="polite"></span></p>
   <button type="button" class="link" id="setBtn" aria-expanded="false" aria-controls="settings">設定</button>
 </div></header>
 
@@ -453,7 +457,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
           <p>不會。消費紀錄只存在你這台裝置的瀏覽器，本頁不會要求帳號、密碼或卡號，也沒有追蹤或分析程式。</p></div></details>
           <details class="fq"><summary><h3>規則來源與計算假設</h3></summary><div class="fa">
 <ul>
-        <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，2026/10/23 抓取，2026/12/23 再次確認。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2027/3/31，工具會依日期套用 2026 年或 2027 年的通路名單。</li>
+        <li>規則來源：<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/" target="_blank" rel="noopener">台新Richart卡官網權益頁</a>、<a href="https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/" target="_blank" rel="noopener">信用卡權益不回饋項目</a>，更新日期 2026/12/23。權益適用期間 2026/7/1–2027/12/31；Chill刷開放切換到 2027/3/31，工具會依日期套用 2026 年或 2027 年的通路名單。</li>
         <li>聯卡中心小額支付名單：<a href="https://www.nccc.com.tw/" target="_blank" rel="noopener">財團法人聯合信用卡處理中心</a>「小額支付平台通路名單」，截至 <span id="ncccAsOf">2026/11/30</span>，共 <span id="ncccBranches">19,794</span> 間分店。台新官網規定在這些店的消費不回饋。名單上分店很多的連鎖品牌（例如八方雲集、85度C、麻古茶坊）預設為非回饋店家，標示「聯卡名單」；其他店名和名單相符時，搜尋和展開時會提醒。50嵐、五桐號、龜記、叮哥茶飲、CAFE!N、%Arabica、COMPOSE COFFEE，以及 2027 年新增的可不可熟成茶行、大茗本位製茶堂、青山、季緣、寵物好事，有部分分店在名單上，但台新官網把它們列為 Chill刷指定通路，兩者衝突，目前依官網計算。</li>
         <li>勾選「已設定自動扣繳」時以 LEVEL 2 計算（設定後次期帳單結帳才生效）；不勾選時以 LEVEL 1 計算，所有方案的加碼最高 1.3%，LINE Pay 加碼券也不適用。保費 1.3% 與一般消費 0.3% 不受影響。</li>
         <li>付款方式「信用卡」包含實體卡、線上刷卡號、Apple Pay、Google 錢包、Samsung Pay；「TWQR」是用台新Pay掃台灣Pay QR Code；「台新Pay+」是日韓海外支付；「其他」是街口、全支付、OPEN錢包、百貨自家錢包等。</li>
@@ -464,12 +468,10 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
         <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷在 2026/7/8–2027/3/31 開放；LINE Pay 加碼券 2026/7–12 月加 1.5%、2027/1–3 月加 0.7%，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">2026 年活動頁</a>；2027 年的辦法寫在官網權益頁）。</li>
         <li>實際是否算進指定通路，以刷卡簽單上的商店名稱與行業別為準，不是看發票。</li>
         <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類型是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
-        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「設定 → 我的店家」可以修改或刪除。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
+        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「設定 → 我的店家」可以修改類型。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
       </ul></div></details>
       </div>
-      <p class="small src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁，2026/12/23 確認。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
-      <div class="line between foot"><span class="note">規則確認日 <span id="rulesDate">2026/12/23</span></span><button type="button" class="btn" id="updBtn">檢查更新</button></div>
-      <p class="note" id="updMsg" aria-live="polite" hidden></p>
+      <p class="small src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
     </section>
   </main>
 
@@ -1056,7 +1058,7 @@ function renderMyStores() {
     return `<div class="ms-row" data-name="${esc(n)}">
       <span class="ms-name">${esc(n)}${m.created ? '' : '<small>改過的推測</small>'}</span>
       <select class="f" data-ms="cat" aria-label="${esc(n)} 的類型">${m.needsCat ? '<option value="" selected disabled>還沒選</option>' : ''}${opts}</select>
-      <button type="button" class="btn" data-ms="del">${m.created ? '刪除' : '還原'}</button>
+      ${m.created ? '' : '<button type="button" class="btn" data-ms="undo">還原</button>'}
     </div>`;
   }).join('');
   if (!$('msCat').options.length) $('msCat').innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.short)}</option>`).join('');
@@ -1242,7 +1244,7 @@ $('myStores').addEventListener('change', e => {
 $('settings').addEventListener('click', e => {
   const b = e.target.closest('button[data-ms]'); if (!b) return;
   if (b.dataset.ms === 'ack') state.promoted = [];
-  if (b.dataset.ms === 'del') delete state.custom[b.closest('.ms-row').dataset.name];
+  if (b.dataset.ms === 'undo') delete state.custom[b.closest('.ms-row').dataset.name];
   renderAll();
 });
 $('msName').addEventListener('input', () => { $('msAdd').disabled = !$('msName').value.trim(); $('msMsg').hidden = true; });
@@ -1346,6 +1348,8 @@ $('addBtn').addEventListener('click', () => {
 const setLookup = m => { lookupMerchant = m; $('lookSearch').value = m.name; renderMatrix(m); };
 makeSearch($('lookSearch'), $('lookSugg'), m => { setLookup(m); $('lookSearch').blur(); }, { current: () => lookupMerchant && lookupMerchant.name });
 
+$('lookSearch').addEventListener('input', () => { if (!$('lookSearch').value.trim()) { lookupMerchant = null; $('matrix').innerHTML = ''; } });
+
 // ---------- NCCC small-payment list (nccc.json, loaded in the background; the page works without it) ----------
 let NCCC = null;
 const ncNorm = t => t.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
@@ -1384,16 +1388,21 @@ fetch('nccc.json')
   .catch(() => {});
 
 $('rulesDate').textContent = R.checked;
-setLookup(BY_NAME.get('一般餐廳（實體店）'));
 renderAll();
 
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
 // version of this tool (version.json) or newer rules (rules.json) have been published next to it.
 const APP_VERSION = '1.1.3';
+// The button itself shows the result; every label is four characters wide, so nothing moves.
+let updUrl = '', updTimer = 0;
 $('updBtn').addEventListener('click', async () => {
-  const msg = $('updMsg'), btn = $('updBtn');
-  msg.hidden = false; msg.textContent = '檢查中…'; btn.disabled = true;
+  const btn = $('updBtn');
+  if (updUrl) { location.replace(updUrl); return; }
+  const say = (label, text) => { btn.textContent = label; $('updMsg').textContent = text; };
+  const later = () => { updTimer = setTimeout(() => say('檢查更新', ''), 3000); };
+  clearTimeout(updTimer);
+  say('檢查中…', '檢查中');
   try {
     const [res, rr] = await Promise.all([
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }),
@@ -1402,19 +1411,14 @@ $('updBtn').addEventListener('click', async () => {
     if (!res.ok || !rr.ok) throw new Error(res.status + '/' + rr.status);
     const v = await res.json(), nr = await rr.json();
     if (v.version === APP_VERSION && nr.version === R.version) {
-      msg.textContent = `已是最新版本（規則抓取日 ${R.checked}）`;
+      say('已是最新', '已是最新版本'); later();
     } else {
-      msg.textContent = `有新版本（規則抓取日 ${nr.checked}）`;
-      const go = document.createElement('button');
-      go.type = 'button'; go.className = 'link'; go.textContent = '立即更新';
       // A new query string skips the browser's cached copy of the page; saved records are kept
-      go.addEventListener('click', () => location.replace(location.pathname + '?v=' + encodeURIComponent(v.version + '_' + nr.version)));
-      msg.append(go);
+      updUrl = location.pathname + '?v=' + encodeURIComponent(v.version + '_' + nr.version);
+      say('立即更新', `有新版本，更新日期 ${nr.checked}`);
     }
   } catch (e) {
-    msg.textContent = '無法檢查更新，請確認網路後再試一次';
-  } finally {
-    btn.disabled = false;
+    say('無法檢查', '無法檢查更新，請確認網路後再試一次'); later();
   }
 });
 })();
