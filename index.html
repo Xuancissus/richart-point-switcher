@@ -1414,6 +1414,16 @@ fetch('nccc.json')
 $('rulesDate').textContent = R.checked;
 renderAll();
 
+// Shared links: #lookup and #faq open that tab on phones and scroll to that section on desktop
+function openFromHash() {
+  const n = ['#today', '#lookup', '#faq'].indexOf(location.hash);
+  if (n < 0) return;
+  setTab(n);
+  if (desk.matches) $(location.hash.slice(1)).scrollIntoView();
+}
+openFromHash();
+addEventListener('hashchange', openFromHash);
+
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
 // version of this tool (version.json) or newer rules (rules.json) have been published next to it.
