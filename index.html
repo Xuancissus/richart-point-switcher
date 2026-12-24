@@ -84,7 +84,7 @@
   --fs-bar:   1.529rem;  /* 26px  answer bar on phones */
   --fs-title: 1.294rem;  /* 22px  tool name, section and sheet titles, points in the list */
   --fs-name:  1.176rem;  /* 20px  phone answer bar when several plans tie */
-  --fs-head:  1.059rem;  /* 18px  今日消費, points per plan */
+  --fs-head:  1.059rem;  /* 18px  消費紀錄, points per plan */
   --fs-body:  1rem;      /* 17px */
   --fs-ctl:   max(16px, .941rem);  /* 16px inputs and text buttons (16px keeps iPhone from zooming) */
   --fs-note:  .882rem;   /* 15px  notes, labels */
@@ -364,7 +364,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
 </div></section>
 
 <nav class="seg" id="seg" aria-label="頁面">
-  <button type="button" aria-current="page">今天</button><button type="button">查店家</button><button type="button">FAQ</button>
+  <button type="button" aria-current="page">今日消費</button><button type="button">查店家</button><button type="button">FAQ</button>
 </nav>
 
 <div class="page">
@@ -384,11 +384,11 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
         </div>
         <button type="button" class="go" id="addBtn">加入</button>
       </div>
-      <hr class="rule">
       <div class="line between"><span class="note">常用店家<span id="quickHint" hidden>　到「查店家」可以加入更多</span></span>
         <span><button type="button" class="link" id="quickReset" hidden>恢復預設</button><button type="button" class="link" id="quickEditBtn">編輯</button></span></div>
       <div class="chips" id="quick" role="group" aria-label="常用店家"></div>
-      <div class="line between list-head"><h2>今日消費</h2><button type="button" class="link" id="clearAll">清空</button></div>
+      <hr class="rule">
+      <div class="line between list-head"><h2>消費紀錄</h2><button type="button" class="link" id="clearAll">清空</button></div>
       <div id="dateNotice"></div>
       <div id="itemList" class="card list"></div>
     </section>
@@ -467,7 +467,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
         <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷在 2026/7/8–2027/3/31 開放；LINE Pay 加碼券 2026/7–12 月加 1.5%、2027/1–3 月加 0.7%，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">2026 年活動頁</a>；2027 年的辦法寫在官網權益頁）。</li>
         <li>實際是否算進指定通路，以刷卡簽單上的商店名稱與行業別為準，不是看發票。</li>
         <li>標「推測」的店家（例如鼎泰豐、星巴克）不在台新官網名單內，類型是工具依品牌常識判斷的，回饋以刷卡簽單行業別為準。</li>
-        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「今日消費」點「查看」可以改類型，在「設定 → 我的店家」可以修改或刪除。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
+        <li>標「自訂」的店家是你設定類型的，存在這台裝置的瀏覽器，換手機或電腦不會同步；在「消費紀錄」點「查看」可以改類型，在「設定 → 我的店家」可以修改或刪除。可選的類型只有對所有店家都適用的規則（餐飲、海外消費、一般店家、沒有回饋）；刷過發現沒點數的店（例如走聯合信用卡中心小額支付的店家），可以把類型改成「沒有回饋」，之後一律算 0 點；未列名的手搖飲、咖啡與速食比照餐飲計算（官網點名不回饋的麥當勞、肯德基、水巷茶弄除外）；大筆刷、數趣刷等方案只認官網列出的店家，所以未列名的百貨或網購算一般 0.3%。</li>
       </ul></div></details>
       </div>
       <p class="small src">資料來源：台新銀行官網 Richart 卡權益頁、信用卡權益不回饋項目頁、LINE Pay 加碼券活動頁。個人試算工具，非台新銀行官方服務，實際回饋以台新銀行認定為準。</p>
@@ -1256,7 +1256,7 @@ $('settings').addEventListener('click', e => {
   if (b.dataset.ms === 'del') {
     const n = b.closest('.ms-row').dataset.name;
     // A purchase needs its store, so a store in today's list can't be deleted
-    if (!BY_NAME.has(n) && state.items.some(i => i.name === n)) { msSay(`今日消費裡還有「${n}」，請先移除那筆消費。`); return; }
+    if (!BY_NAME.has(n) && state.items.some(i => i.name === n)) { msSay(`消費紀錄裡還有「${n}」，請先移除那筆消費。`); return; }
     delete state.custom[n];
     if (!BY_NAME.has(n)) state.quick = state.quick.filter(q => q !== n);
     $('msMsg').hidden = true;
