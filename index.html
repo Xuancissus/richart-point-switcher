@@ -299,7 +299,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
   .sheet.on{transform:none;visibility:visible;transition:transform var(--t),visibility 0s}
   .sheet:focus{outline:0}
   .sheet-head{position:sticky;top:-12px;z-index:1;margin:-12px 0 0;padding-top:12px;background:var(--bg)}
-  .sheet-head h2{font-size:var(--fs-title);overflow-wrap:anywhere}
+  .sheet-head h2,.sheet-head h3{font-size:var(--fs-title);overflow-wrap:anywhere}
   .fields{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--sp-3);margin:var(--sp-2) 0 var(--sp-3)}
   .type{display:flex;align-items:center;min-height:56px;border-block:1px solid var(--line)}
   #verdict .eyebrow{display:none}
@@ -1046,7 +1046,7 @@ function renderItems(bestPlan, list = $('itemList')) {
         <button type="button" class="btn view" data-act="toggle" aria-expanded="${open}" aria-controls="det-${it.id}" aria-label="查看 ${title}">${wide ? `<span>${open ? '收合' : '查看'}</span>${CHEV}` : '查看'}</button>
       </div>
       <div class="ex sheet${open ? ' on' : ''}" id="det-${it.id}" aria-label="${title}"><div class="ex-in">
-        ${wide ? '' : `<div class="line between sheet-head"><h2>${title}</h2><button type="button" class="link" data-close>完成</button></div>${fieldsHtml(it, m)}`}
+        ${wide ? '' : `<div class="line between sheet-head"><h3>${title}</h3><button type="button" class="link" data-close>完成</button></div>${fieldsHtml(it, m)}`}
         <div class="d-body">${detailHtml(it, m, bestPlan, c)}</div>
       </div></div>
     </div>`;
