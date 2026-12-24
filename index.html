@@ -143,6 +143,7 @@ input[type=date].f{width:auto;min-width:10.4em}
 .hd{background:var(--red);color:var(--on-red);padding:env(safe-area-inset-top,0px) var(--gut) 0}
 .hd-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-2);padding:10px 0 8px}
 .hd svg{height:22px;width:auto}
+@media (max-width:359.98px){.hd-in{column-gap:var(--sp-1)}}  /* keeps the title on one line at 320px */
 .hd h1{font-size:var(--fs-title);line-height:1.3}
 .hd-sub{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--sp-2);font-size:var(--fs-small);line-height:1.5}
 /* 48px touch area without making the header taller */
@@ -337,7 +338,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
 </head>
 <body>
 <header class="hd"><div class="hd-in">
-  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 256"><rect width="386" height="256" rx="30" fill="#EAEDEF"/><path fill="#55595A" d="M0 37h386v48H0z"/><g fill="#9FA3A4"><rect x="45" y="208" width="65" height="14" rx="7"/><rect x="122" y="208" width="65" height="14" rx="7"/></g><path fill="#D70C18" stroke="#D70C18" stroke-width="12" stroke-linejoin="round" d="M273 180l33 17 33-17v36l-33-17-33 17z"/></svg><h1>權益聰明切</h1>
+  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 256"><rect width="386" height="256" rx="30" fill="#EAEDEF"/><path fill="#55595A" d="M0 37h386v48H0z"/><g fill="#9FA3A4"><rect x="45" y="208" width="65" height="14" rx="7"/><rect x="122" y="208" width="65" height="14" rx="7"/></g><path fill="#D70C18" stroke="#D70C18" stroke-width="12" stroke-linejoin="round" d="M273 180l33 17 33-17v36l-33-17-33 17z"/></svg><h1>Richart 權益聰明切</h1>
   <p class="hd-sub"><span>非官方・更新日期 <span id="rulesDate">2026/12/23</span></span><button type="button" class="link" id="updBtn">檢查更新</button><span class="sr" id="updMsg" aria-live="polite"></span></p>
   <button type="button" class="link" id="setBtn" aria-expanded="false" aria-controls="settings">設定</button>
 </div></header>
