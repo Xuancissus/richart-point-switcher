@@ -761,7 +761,7 @@ function itemPoints(it, plan, ctx) {
 const KEY = 'richart-switcher-v1';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 let state = load() || {
-  date: today(), lv2: true, lpMonths: {}, quick: [...QUICK], custom: {}, promoted: [],
+  date: today(), lv2: true, lpMonths: {}, quick: [...QUICK], custom: {}, promoted: [], days: {},
   items: [
     { id: 1, name: '7-11', amt: 85, pay: 'tspay', ex: true },
     { id: 2, name: '一般餐廳（實體店）', amt: 260, pay: 'twqr', ex: true },
@@ -775,11 +775,14 @@ function load() {
       s.custom = s.custom && typeof s.custom === 'object' ? s.custom : {};
       for (const v of Object.values(s.custom)) if (OLD_CAT[v.cat]) v.cat = OLD_CAT[v.cat];
       s.promoted = Array.isArray(s.promoted) ? s.promoted : [];
+      // Lists of other days: { 'YYYY-MM-DD': items }
+      s.days = Object.fromEntries(Object.entries(s.days && typeof s.days === 'object' ? s.days : {})
+        .filter(([d, list]) => /^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(list)));
       // Brands that changed their name, and custom stores that only differ from a built-in one in letter case:
       // move saved records to the right name
       const sameStore = Object.keys(s.custom).map(n => [n, (builtIn(n) || { name: n }).name]).filter(([a, b]) => a !== b);
       for (const [was, now] of [...Object.entries(R.renamed || {}), ...sameStore]) {
-        for (const i of s.items) if (i.name === was) i.name = now;
+        for (const i of [s.items, ...Object.values(s.days)].flat()) if (i && i.name === was) i.name = now;
         if (Array.isArray(s.quick)) s.quick = [...new Set(s.quick.map(n => (n === was ? now : n)))];
         if (s.custom[was]) { s.custom[now] = s.custom[now] || s.custom[was]; delete s.custom[was]; }
       }
@@ -788,22 +791,27 @@ function load() {
         const b = BY_NAME.get(n);
         if (b && !b.guess) { delete s.custom[n]; if (!s.promoted.includes(n)) s.promoted.push(n); }
       }
-      const known = n => BY_NAME.has(n) || !!s.custom[n];
-      // Repair damaged records instead of failing
-      s.items = s.items.filter(i => i && known(i.name));
-      const ids = new Set();
-      for (const i of s.items) {
-        // Ids go into the page's HTML, so only unique whole numbers are kept
-        if (!Number.isSafeInteger(i.id) || ids.has(i.id)) i.id = Math.max(0, ...ids) + 1;
-        ids.add(i.id);
-        i.amt = Math.min(99999, Math.max(0, Math.floor(+i.amt) || 0));
-        if (!PAYS.some(([id]) => id === i.pay)) i.pay = 'card';
-        if (s.example) i.ex = true;            // saved by v2.0.0 or older: one flag for the whole list
-      }
+      // Repair damaged records instead of failing. A store this copy of the rules does not know (yet) is kept
+      // and counted as a general store, so a tab with older rules never deletes what a newer one saved
+      const isName = n => typeof n === 'string' && n !== '';
+      const clean = list => {
+        const ok = list.filter(i => i && isName(i.name)), ids = new Set();
+        for (const i of ok) {
+          // Ids go into the page's HTML, so only unique whole numbers are kept
+          if (!Number.isSafeInteger(i.id) || ids.has(i.id)) i.id = Math.max(0, ...ids) + 1;
+          ids.add(i.id);
+          i.amt = Math.min(99999, Math.max(0, Math.floor(+i.amt) || 0));
+          if (!PAYS.some(([id]) => id === i.pay)) i.pay = 'card';
+        }
+        return ok;
+      };
+      s.items = clean(s.items);
+      if (s.example) for (const i of s.items) i.ex = true;   // saved by v2.0.0 or older: one flag for the whole list
+      for (const [d, list] of Object.entries(s.days)) { s.days[d] = clean(list); if (!s.days[d].length) delete s.days[d]; }
       if (!/^\d{4}-\d\d-\d\d$/.test(s.date)) s.date = today();
       if (s.lv2 === undefined) s.lv2 = true;
       if (!s.lpMonths) s.lpMonths = s.lp ? { [today().slice(0, 7)]: true } : {};
-      s.quick = Array.isArray(s.quick) ? s.quick.filter(known) : [...QUICK];
+      s.quick = Array.isArray(s.quick) ? s.quick.filter(isName) : [...QUICK];
       delete s.holiday; delete s.lp; delete s.example;
       return s;
     }
@@ -823,7 +831,7 @@ function syncFromStorage() {
   const next = load();
   if (!next) return;
   if (sheet && sheet.closest('.item')) closeSheet(false);
-  state = next; stash = null; openItems.clear();
+  state = next; filed = null; openItems.clear();
   renderAll();
 }
 
@@ -1054,9 +1062,9 @@ function renderItems(bestPlan, list = $('itemList')) {
   const c = ctx(), wide = desk.matches;
   let notice = '';
   const samples = state.items.filter(i => i.ex).length, real = state.items.length - samples;
-  if (real && state.date !== viewDate) notice = `<div class="notice"><span>這份清單是 ${esc(mdLabel(state.date))} 的。</span><button type="button" class="link" data-act="clear">清空，記這天的</button></div>`;
+  if (real && state.date !== viewDate) notice = `<div class="notice"><span>這份清單是 ${esc(mdLabel(state.date))} 的。</span><button type="button" class="link" data-act="move">改成這天的</button><button type="button" class="link" data-act="switch">記這天的</button></div>`;
   else if (samples) notice = `<div class="notice"><span>${real ? `還有 ${samples} 筆是範例，也算在結果裡。` : '以下是範例，改成你今天刷的消費，或清空重來。'}</span><button type="button" class="link" data-act="samples">${real ? '移除範例' : '清空範例'}</button></div>`;
-  else if (stash) notice = `<div class="notice"><span>開始記 ${esc(mdLabel(state.date))} 的消費，${esc(mdLabel(stash.date))} 的 ${stash.items.length} 筆已移除。</span><button type="button" class="link" data-act="restore">找回</button></div>`;
+  else if (filed && state.days[filed]) notice = `<div class="notice"><span>${esc(mdLabel(filed))} 的 ${state.days[filed].length} 筆已另外收好。</span><button type="button" class="link" data-act="back">看 ${esc(mdLabel(filed))}</button></div>`;
   $('dateNotice').innerHTML = notice;
   $('clearAll').hidden = !state.items.length;
   if (!state.items.length) { list.innerHTML = '<p class="empty note">還沒有記錄。輸入店家，或點上方的常用店家。</p>'; return; }
@@ -1255,20 +1263,29 @@ function setOpen(id, open, focus) {
   }
 }
 
-// The previous day's purchases, kept until the page closes so that starting a new day can be undone
-let stash = null;
+// Every day has its own list: state.items belongs to state.date, the other days wait in state.days
+let filed = null;   // the day whose list was put away last, for the notice
+const KEEP_DAYS = 14;
+const renumber = list => list.map((i, n) => ({ ...i, id: n + 1 }));
+function switchDay(ds) {
+  dropSamples();
+  if (ds === state.date) return;
+  filed = null;
+  if (state.items.length) { state.days[state.date] = state.items; filed = state.date; }
+  state.items = state.days[ds] || [];
+  delete state.days[ds];
+  state.date = ds;
+  for (const d of Object.keys(state.days).sort().slice(0, -KEEP_DAYS)) delete state.days[d];
+  openItems.clear();
+}
+// Looking at a day that has its own list shows that list; any other day keeps the list on screen
+function showDay(ds) { viewDate = clampDate(ds); if (state.days[viewDate]) switchDay(viewDate); renderAll(); }
 function dropSamples() {
   state.items.filter(i => i.ex).forEach(i => openItems.delete(i.id));
   state.items = state.items.filter(i => !i.ex);
 }
 function addItem(m) {
-  dropSamples();
-  // Purchases of another day never count towards this one
-  if (state.items.length && state.date !== viewDate) {
-    stash = { date: state.date, items: state.items };
-    state.items = []; openItems.clear();
-  }
-  state.date = viewDate;
+  switchDay(viewDate);   // purchases of another day never count towards this one
   const id = Math.max(0, ...state.items.map(i => i.id)) + 1;
   state.items.push({ id, name: m.name, amt: 0, pay: m.defaultPay || 'card' });
   renderAll();
@@ -1303,7 +1320,7 @@ $('settings').addEventListener('click', e => {
   if (b.dataset.ms === 'del') {
     const n = b.closest('.ms-row').dataset.name;
     // A purchase needs its store, so a store in today's list can't be deleted
-    if (!BY_NAME.has(n) && state.items.some(i => i.name === n)) { msSay(`消費紀錄裡還有「${n}」，請先移除那筆消費。`); return; }
+    if (!BY_NAME.has(n) && [state.items, ...Object.values(state.days)].flat().some(i => i.name === n)) { msSay(`消費紀錄裡還有「${n}」，請先移除那筆消費。`); return; }
     delete state.custom[n];
     if (!BY_NAME.has(n)) state.quick = state.quick.filter(q => q !== n);
     $('msMsg').hidden = true;
@@ -1323,13 +1340,12 @@ $('msAdd').addEventListener('click', () => {
 });
 $('lpcoupon').addEventListener('change', e => { state.lpMonths[viewDate.slice(0, 7)] = e.target.checked; renderAll(); });
 // Typing a date fires 'change' on every key, so a date outside the period waits until the field is left
-function setDay(ds) { viewDate = clampDate(ds); renderAll(); }
 $('day').addEventListener('change', e => {
   const ds = e.target.value;
-  if (ds && (ds === clampDate(ds) || document.activeElement !== e.target)) setDay(ds);
+  if (ds && (ds === clampDate(ds) || document.activeElement !== e.target)) showDay(ds);
 });
-$('day').addEventListener('blur', e => { if (e.target.value !== viewDate) setDay(e.target.value || viewDate); });
-$('day').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value !== viewDate) setDay(e.target.value || viewDate); });
+$('day').addEventListener('blur', e => { if (e.target.value !== viewDate) showDay(e.target.value || viewDate); });
+$('day').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value !== viewDate) showDay(e.target.value || viewDate); });
 // A page left open past midnight moves on to the new day when the user comes back to it
 let lastToday = today();
 addEventListener('storage', e => { if (e.key === KEY) syncFromStorage(); });
@@ -1337,25 +1353,25 @@ addEventListener('pageshow', syncFromStorage);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) syncFromStorage();   // phones pause background tabs, so check again on return
   if (document.hidden || lastToday === today()) return;
-  if (viewDate === clampDate(lastToday)) viewDate = clampDate(today());
+  const wasToday = viewDate === clampDate(lastToday);
   lastToday = today();
-  renderAll();
+  showDay(wasToday ? lastToday : viewDate);
 });
-$('toToday').addEventListener('click', () => { viewDate = clampDate(today()); renderAll(); });
-function clearAll() { state.items = []; stash = null; state.date = viewDate; openItems.clear(); renderAll(); }
+$('toToday').addEventListener('click', () => showDay(today()));
+function clearAll() { state.items = []; switchDay(viewDate); filed = null; openItems.clear(); renderAll(); }
 $('clearAll').addEventListener('click', clearAll);
 $('dateNotice').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'clear') clearAll();
-  if (b.dataset.act === 'samples') { dropSamples(); renderAll(); }
-  if (b.dataset.act === 'restore' && stash) {
-    // Bring the old purchases back into this list, with ids that are still unique
-    let id = Math.max(0, ...state.items.map(i => i.id));
-    state.items = [...stash.items.map(i => ({ ...i, id: ++id })), ...state.items];
-    stash = null; renderAll();
+  if (b.dataset.act === 'switch') { switchDay(viewDate); renderAll(); }
+  if (b.dataset.act === 'move') {   // the date was wrong: these purchases belong to the day on screen
+    state.items = renumber([...state.items, ...(state.days[viewDate] || [])]);
+    delete state.days[viewDate];
+    state.date = viewDate; openItems.clear(); renderAll();
   }
+  if (b.dataset.act === 'back' && filed) showDay(filed);
+  if (b.dataset.act === 'samples') { dropSamples(); renderAll(); }
 });
-// Editing a sample makes it a real purchase of the day on screen
+// Editing a sample makes it a real purchase
 function touch(it) {
   if (!it.ex) return;
   if (state.items.every(i => i.ex)) state.date = viewDate;
@@ -1491,7 +1507,7 @@ fetch('nccc.json')
   .catch(() => {});
 
 $('rulesDate').textContent = R.checked;
-renderAll();
+showDay(viewDate);
 
 // Shared links: #lookup and #faq open that tab on phones and scroll to that section on desktop
 function openFromHash() {
