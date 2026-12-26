@@ -1349,8 +1349,8 @@ $('msAdd').addEventListener('click', () => {
 });
 $('lpcoupon').addEventListener('change', e => { state.lpMonths[viewDate.slice(0, 7)] = e.target.checked; renderAll(); });
 // Typing a date fires 'change' on every key, so a typed date waits for Enter or for leaving the field.
-// Dates picked in the calendar apply at once
-let typingDay = false;
+// Dates picked in the calendar apply at once: their 'change' does not come right after a key
+let typingDay = false, dayKeyAt = 0;
 function applyDay() {
   typingDay = false;
   const ds = $('day').value;
@@ -1358,14 +1358,30 @@ function applyDay() {
 }
 $('day').addEventListener('keydown', e => {
   if (e.key === 'Enter') applyDay();
-  else if (/^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(e.key)) typingDay = true;
+  else if (!e.altKey && !e.ctrlKey && !e.metaKey && /^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(e.key)) { typingDay = true; dayKeyAt = Date.now(); }
 });
-$('day').addEventListener('click', () => { if (typingDay) applyDay(); });
 $('day').addEventListener('change', e => {
+  if (typingDay && Date.now() - dayKeyAt < 100) return;
+  typingDay = false;
   const ds = e.target.value;
-  if (!typingDay && ds && (ds === clampDate(ds) || document.activeElement !== e.target)) showDay(ds);
+  if (ds && (ds === clampDate(ds) || document.activeElement !== e.target)) showDay(ds);
 });
-$('day').addEventListener('blur', applyDay);
+// Leaving the field by pressing a button: applying the date redraws the buttons, and a button that is redrawn
+// while pressed never gets its click. So the date waits for that click, and is applied just before it
+let pressing = false, dayWaits = false;
+function settleDay() {
+  pressing = false;
+  if (dayWaits) { dayWaits = false; applyDay(); }
+}
+document.addEventListener('pointerdown', e => { pressing = !!e.target.closest('button, .item'); }, true);
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => setTimeout(settleDay, 300), true);
+document.addEventListener('click', e => {
+  const was = state.date;
+  settleDay();
+  // The list on screen just became another day's, so this click was meant for a row that is gone
+  if (state.date !== was && e.target.closest('.item, #dateNotice, #clearAll')) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+$('day').addEventListener('blur', () => { if (pressing) dayWaits = true; else applyDay(); });
 // A page left open past midnight moves on to the new day when the user comes back to it
 let lastToday = today();
 addEventListener('storage', e => { if (e.key === KEY) syncFromStorage(); });
