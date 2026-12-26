@@ -809,6 +809,8 @@ function load() {
       if (s.example) for (const i of s.items) i.ex = true;   // saved by v2.0.0 or older: one flag for the whole list
       for (const [d, list] of Object.entries(s.days)) { s.days[d] = clean(list); if (!s.days[d].length) delete s.days[d]; }
       if (!/^\d{4}-\d\d-\d\d$/.test(s.date)) s.date = today();
+      // One list per day: join them if a cached older version of this page saved the same day twice
+      if (s.days[s.date]) { s.items = clean([...s.days[s.date], ...s.items]); delete s.days[s.date]; }
       if (s.lv2 === undefined) s.lv2 = true;
       if (!s.lpMonths) s.lpMonths = s.lp ? { [today().slice(0, 7)]: true } : {};
       s.quick = Array.isArray(s.quick) ? s.quick.filter(isName) : [...QUICK];
@@ -831,8 +833,11 @@ function syncFromStorage() {
   const next = load();
   if (!next) return;
   if (sheet && sheet.closest('.item')) closeSheet(false);
-  state = next; filed = null; openItems.clear();
-  renderAll();
+  state = next; openItems.clear(); savedText = text;
+  // Keep showing this tab's own day. Only on screen: saving here would make two open tabs overwrite each other
+  if (state.days[viewDate]) switchDay(viewDate);
+  filed = null;
+  renderAll(false);
 }
 
 // ---------- Rendering ----------
@@ -914,7 +919,7 @@ function renderDay() {
 }
 
 function renderToggles() {
-  if ($('day').value !== viewDate) $('day').value = viewDate;
+  if (!typingDay && $('day').value !== viewDate) $('day').value = viewDate;
   $('toToday').hidden = viewDate === clampDate(today());
   $('lv2').checked = state.lv2;
   const month = +viewDate.slice(5, 7), cm = couponMonth(viewDate);
@@ -1105,7 +1110,7 @@ function renderMyStores() {
   if (!$('msCat').options.length) $('msCat').innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.short)}</option>`).join('');
 }
 
-function renderAll() {
+function renderAll(store = true) {
   // Rows are rebuilt, so remember which control had focus and how far the open sheet was scrolled
   const a = document.activeElement, row = a && a.closest('.item');
   const back = row && `.item[data-id="${row.dataset.id}"] ` + (a.id ? '#' + a.id : `[data-act="${a.dataset.act}"]${a.dataset.cat ? `[data-cat="${a.dataset.cat}"]` : ''}`);
@@ -1123,7 +1128,7 @@ function renderAll() {
   const el = back && document.querySelector(back);
   if (el) el.focus({ preventScroll: true });
   if (lookupMerchant) renderMatrix(lookupMerchant);
-  save();
+  if (store) save();
 }
 
 // While typing, swap in only the parts of each row that changed (summary, points, details);
@@ -1270,12 +1275,16 @@ const renumber = list => list.map((i, n) => ({ ...i, id: n + 1 }));
 function switchDay(ds) {
   dropSamples();
   if (ds === state.date) return;
+  // The rows are about to belong to another day: let go of the open sheet and of the field being edited
+  if (sheet && sheet.closest('.item')) closeSheet(false);
+  if (document.activeElement && document.activeElement.closest('.item')) document.activeElement.blur();
   filed = null;
   if (state.items.length) { state.days[state.date] = state.items; filed = state.date; }
   state.items = state.days[ds] || [];
   delete state.days[ds];
   state.date = ds;
-  for (const d of Object.keys(state.days).sort().slice(0, -KEEP_DAYS)) delete state.days[d];
+  // Keys are in the order the lists were put away, so the ones not used for longest go first
+  for (const d of Object.keys(state.days).slice(0, -KEEP_DAYS)) delete state.days[d];
   openItems.clear();
 }
 // Looking at a day that has its own list shows that list; any other day keeps the list on screen
@@ -1339,13 +1348,24 @@ $('msAdd').addEventListener('click', () => {
   renderAll();
 });
 $('lpcoupon').addEventListener('change', e => { state.lpMonths[viewDate.slice(0, 7)] = e.target.checked; renderAll(); });
-// Typing a date fires 'change' on every key, so a date outside the period waits until the field is left
+// Typing a date fires 'change' on every key, so a typed date waits for Enter or for leaving the field.
+// Dates picked in the calendar apply at once
+let typingDay = false;
+function applyDay() {
+  typingDay = false;
+  const ds = $('day').value;
+  if (ds !== viewDate) showDay(ds || viewDate);
+}
+$('day').addEventListener('keydown', e => {
+  if (e.key === 'Enter') applyDay();
+  else if (/^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(e.key)) typingDay = true;
+});
+$('day').addEventListener('click', () => { if (typingDay) applyDay(); });
 $('day').addEventListener('change', e => {
   const ds = e.target.value;
-  if (ds && (ds === clampDate(ds) || document.activeElement !== e.target)) showDay(ds);
+  if (!typingDay && ds && (ds === clampDate(ds) || document.activeElement !== e.target)) showDay(ds);
 });
-$('day').addEventListener('blur', e => { if (e.target.value !== viewDate) showDay(e.target.value || viewDate); });
-$('day').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value !== viewDate) showDay(e.target.value || viewDate); });
+$('day').addEventListener('blur', applyDay);
 // A page left open past midnight moves on to the new day when the user comes back to it
 let lastToday = today();
 addEventListener('storage', e => { if (e.key === KEY) syncFromStorage(); });
