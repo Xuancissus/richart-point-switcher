@@ -37,7 +37,7 @@
   "operatingSystem": "Any (web browser)",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
-  "dateModified": "2026-12-24"
+  "dateModified": "2026-12-26"
 }
 </script>
 <!-- Icons: browser tab (favicon), iPhone home screen (apple-touch-icon), Android home screen (manifest) -->
@@ -463,7 +463,7 @@ thead th{font-weight:500;color:var(--tx2);font-size:var(--fs-small);white-space:
         <li>勾選「已設定自動扣繳」時以 LEVEL 2 計算（設定後次期帳單結帳才生效）；不勾選時以 LEVEL 1 計算，所有方案的加碼最高 1.3%，LINE Pay 加碼券也不適用。保費 1.3% 與一般消費 0.3% 不受影響。</li>
         <li>付款方式「信用卡」包含實體卡、線上刷卡號、Apple Pay、Google 錢包、Samsung Pay；「TWQR」是用台新Pay掃台灣Pay QR Code；「台新Pay+」是日韓海外支付；「其他」是街口、全支付、OPEN錢包、百貨自家錢包等。</li>
         <li>點數逐筆計算、小數點後無條件捨去，所以小額消費可能是 0 點。</li>
-        <li>官網沒寫清楚的情況，依你的決定（2026/10/23）計算：用台新Pay TWQR 或台新Pay+ 付款時，同時算店家所屬方案（例如 Chill刷名單店家 10%）和 Pay著刷；街口、全支付等其他支付綁卡，以及用 LINE Pay 等方式付保費，算一般 0.3% 和付款方式適用的方案（例如 LINE Pay 在 Pay著刷 2.3%）。</li>
+        <li>官網沒寫清楚的情況，依你的決定（2026/10/23）計算：用台新Pay TWQR 或台新Pay+ 付款時，同時算店家所屬方案（例如 Chill刷名單店家 10%）和 Pay著刷；街口、全支付等其他支付綁卡，以及用 LINE Pay 等方式付保費（手動刷卡或線上投保），算一般 0.3% 和付款方式適用的方案（例如 LINE Pay 在 Pay著刷 2.3%）。</li>
         <li>每期帳單可加碼的消費額上限是「永久額度 + 30 萬」；LINE Pay 加碼券每月上限 500 點（2027 年 1–3 月是 300 點）。工具沒有追蹤這兩個上限。</li>
         <li>假日刷：週六、週日自動算假日。平日的國定假日取自台新官網列出的連續假期表（2026/9/25 至 2027/5/3）；超過這個日期只判斷週末，屆時需要更新假期表。</li>
         <li>日期可選 2026/7/1 至 2027/12/31（權益適用期間）。Chill刷在 2026/7/8–2027/3/31 開放；LINE Pay 加碼券 2026/7–12 月加 1.5%、2027/1–3 月加 0.7%，每月要在 Richart Life App 重新領（限量），還要綁定台新銀行 LINE 官方帳號個人化服務（<a href="https://mkpcard.taishinbank.com.tw/tscccms/promotion/detail/WM_20260615104836373" target="_blank" rel="noopener">2026 年活動頁</a>；2027 年的辦法寫在官網權益頁）。</li>
@@ -666,7 +666,7 @@ function evaluate(m, pay, plan, ctx) {
     }
   }
   // Pay著刷 applies to any merchant by payment method
-  if (plan === 'pay') {
+  if (plan === 'pay' && !m.noPayPlan) {
     if (['tspay', 'twqr', 'tspayplus'].includes(pay)) c.push({ rate: lv(RATES.payTaishin), sure: true, why: 'Pay著刷：台新Pay 付款' });
     if (['linepay', 'plus'].includes(pay) && !m.overseas) c.push({ rate: lv(RATES.payWallet), sure: true, why: `Pay著刷：${PAY_NAME[pay]} 付款` });
   }
@@ -741,6 +741,8 @@ function allMerchants() {
   const made = Object.keys(state.custom).filter(n => !BY_NAME.has(n)).map(getM);
   return [...MERCHANTS.map(m => getM(m.name)), ...made];
 }
+// Built-in store with this name in any letter case ("ikea" -> "IKEA")
+const builtIn = name => BY_NAME.get(name) || MERCHANTS.find(m => m.name.toLowerCase() === name.toLowerCase());
 function findByName(name) {
   if (BY_NAME.has(name) || state.custom[name]) return getM(name);
   const low = name.toLowerCase();
@@ -759,11 +761,11 @@ function itemPoints(it, plan, ctx) {
 const KEY = 'richart-switcher-v1';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 let state = load() || {
-  date: today(), lv2: true, lpMonths: {}, quick: [...QUICK], custom: {}, promoted: [], example: true,
+  date: today(), lv2: true, lpMonths: {}, quick: [...QUICK], custom: {}, promoted: [],
   items: [
-    { id: 1, name: '7-11', amt: 85, pay: 'tspay' },
-    { id: 2, name: '一般餐廳（實體店）', amt: 260, pay: 'twqr' },
-    { id: 3, name: '50嵐', amt: 65, pay: 'card' },
+    { id: 1, name: '7-11', amt: 85, pay: 'tspay', ex: true },
+    { id: 2, name: '一般餐廳（實體店）', amt: 260, pay: 'twqr', ex: true },
+    { id: 3, name: '50嵐', amt: 65, pay: 'card', ex: true },
   ],
 };
 function load() {
@@ -773,8 +775,10 @@ function load() {
       s.custom = s.custom && typeof s.custom === 'object' ? s.custom : {};
       for (const v of Object.values(s.custom)) if (OLD_CAT[v.cat]) v.cat = OLD_CAT[v.cat];
       s.promoted = Array.isArray(s.promoted) ? s.promoted : [];
-      // Brands that changed their name: move saved records to the new name
-      for (const [was, now] of Object.entries(R.renamed || {})) {
+      // Brands that changed their name, and custom stores that only differ from a built-in one in letter case:
+      // move saved records to the right name
+      const sameStore = Object.keys(s.custom).map(n => [n, (builtIn(n) || { name: n }).name]).filter(([a, b]) => a !== b);
+      for (const [was, now] of [...Object.entries(R.renamed || {}), ...sameStore]) {
         for (const i of s.items) if (i.name === was) i.name = now;
         if (Array.isArray(s.quick)) s.quick = [...new Set(s.quick.map(n => (n === was ? now : n)))];
         if (s.custom[was]) { s.custom[now] = s.custom[now] || s.custom[was]; delete s.custom[was]; }
@@ -794,18 +798,34 @@ function load() {
         ids.add(i.id);
         i.amt = Math.min(99999, Math.max(0, Math.floor(+i.amt) || 0));
         if (!PAYS.some(([id]) => id === i.pay)) i.pay = 'card';
+        if (s.example) i.ex = true;            // saved by v2.0.0 or older: one flag for the whole list
       }
       if (!/^\d{4}-\d\d-\d\d$/.test(s.date)) s.date = today();
       if (s.lv2 === undefined) s.lv2 = true;
       if (!s.lpMonths) s.lpMonths = s.lp ? { [today().slice(0, 7)]: true } : {};
       s.quick = Array.isArray(s.quick) ? s.quick.filter(known) : [...QUICK];
-      delete s.holiday; delete s.lp;
+      delete s.holiday; delete s.lp; delete s.example;
       return s;
     }
   } catch (e) {}
   return null;
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+let savedText = null;   // what this tab last wrote or read
+function save() {
+  const text = JSON.stringify(state);
+  try { localStorage.setItem(KEY, text); savedText = text; } catch (e) {}
+}
+// Another tab saved something newer: use it instead of overwriting it
+function syncFromStorage() {
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch (e) {}
+  if (!text || savedText === null || text === savedText) return;
+  const next = load();
+  if (!next) return;
+  if (sheet && sheet.closest('.item')) closeSheet(false);
+  state = next; stash = null; openItems.clear();
+  renderAll();
+}
 
 // ---------- Rendering ----------
 const $ = id => document.getElementById(id);
@@ -886,7 +906,7 @@ function renderDay() {
 }
 
 function renderToggles() {
-  $('day').value = viewDate;
+  if ($('day').value !== viewDate) $('day').value = viewDate;
   $('toToday').hidden = viewDate === clampDate(today());
   $('lv2').checked = state.lv2;
   const month = +viewDate.slice(5, 7), cm = couponMonth(viewDate);
@@ -1033,8 +1053,10 @@ function detailHtml(it, m, bestPlan, c) {
 function renderItems(bestPlan, list = $('itemList')) {
   const c = ctx(), wide = desk.matches;
   let notice = '';
-  if (state.example) notice = `<div class="notice"><span>以下是範例，改成你今天刷的消費，或清空重來。</span><button type="button" class="link" data-act="clear">清空範例</button></div>`;
-  else if (state.date !== viewDate && state.items.length) notice = `<div class="notice"><span>這份清單是 ${esc(mdLabel(state.date))} 的。</span><button type="button" class="link" data-act="clear">清空，記這天的</button></div>`;
+  const samples = state.items.filter(i => i.ex).length, real = state.items.length - samples;
+  if (real && state.date !== viewDate) notice = `<div class="notice"><span>這份清單是 ${esc(mdLabel(state.date))} 的。</span><button type="button" class="link" data-act="clear">清空，記這天的</button></div>`;
+  else if (samples) notice = `<div class="notice"><span>${real ? `還有 ${samples} 筆是範例，也算在結果裡。` : '以下是範例，改成你今天刷的消費，或清空重來。'}</span><button type="button" class="link" data-act="samples">${real ? '移除範例' : '清空範例'}</button></div>`;
+  else if (stash) notice = `<div class="notice"><span>開始記 ${esc(mdLabel(state.date))} 的消費，${esc(mdLabel(stash.date))} 的 ${stash.items.length} 筆已移除。</span><button type="button" class="link" data-act="restore">找回</button></div>`;
   $('dateNotice').innerHTML = notice;
   $('clearAll').hidden = !state.items.length;
   if (!state.items.length) { list.innerHTML = '<p class="empty note">還沒有記錄。輸入店家，或點上方的常用店家。</p>'; return; }
@@ -1133,7 +1155,14 @@ function renderMatrix(picked) {
       const byPlan = new Map();
       b.combos.forEach(([p, pay]) => { if (!byPlan.has(p.name)) byPlan.set(p.name, []); byPlan.get(p.name).push(PAY_SHORT[pay]); });
       const pays = [...byPlan.values()].map(v => v.join('／'));
-      title = `${byPlan.size > 3 ? '切哪個方案都一樣' : esc([...byPlan.keys()].join('／'))}・<span class="num">${fmtRate(b.v)}</span>`;
+      const names = [...byPlan.keys()];
+      const label = names.length === PLANS.length ? '切哪個方案都一樣' : names.length > 3 ? `${names[0]} 等 ${names.length} 個方案` : names.join('／');
+      title = `${esc(label)}・<span class="num">${fmtRate(b.v)}</span>`;
+      if (withPay && names.length > 3) {
+        // Many plans: name the payment methods that reach this rate under all of them
+        const common = cols.filter(k => b.combos.filter(([, pay]) => pay === k).length === names.length);
+        if (common.length && common.length < cols.length) sub = `用${common.map(k => PAY_SHORT[k]).join('／')} 付款`;
+      }
       if (withPay && byPlan.size <= 3) sub = pays.every(v => v === pays[0]) ? `用${pays[0]} 付款` : [...byPlan].map(([n, v]) => `${n}：用${v.join('／')} 付款`).join('<br>');
     }
     return `<div class="card"><span class="note">${label}</span><b>${title}</b>${sub ? `<p>${sub}</p>` : ''}</div>`;
@@ -1144,7 +1173,7 @@ function renderMatrix(picked) {
     return `<td class="num ${cls}">${fmtRate(v.sure)}${v.opt > v.sure ? ` <small>(${fmtRate(v.opt)}?)</small>` : ''}</td>`;
   }).join('')}</tr>`).join('');
   const warn = ncccWarn(m);
-  $('matrix').innerHTML = `<div class="line between look-head"><div><h3>${esc(shortName(m.name))}</h3><p class="note">${esc(tagLabel(m))}</p></div><button type="button" class="btn" data-favm="${esc(m.name)}">${isFav(m.name) ? '從常用移除' : '加入常用'}</button></div>
+  $('matrix').innerHTML = `<div class="line between look-head"><div><h3>${esc(shortName(m.name))}</h3><p class="note">${esc(tagLabel(m))}${viewDate === clampDate(today()) ? '' : `・以 ${mdLabel(viewDate)} 計算`}</p></div><button type="button" class="btn" data-favm="${esc(m.name)}">${isFav(m.name) ? '從常用移除' : '加入常用'}</button></div>
     <div class="best2${two ? ' two' : ''}">${card('最划算', all, true)}${two ? card('只能刷卡時', cardOnly, false) : ''}</div>
     ${warn ? `<p class="warn look-note">${esc(warn)}</p>` : ''}
     ${m.note ? `<p class="note look-note">${esc(m.note)}</p>` : ''}
@@ -1183,6 +1212,7 @@ function makeSearch(input, box, onPick, opts = {}) {
   input.addEventListener('focus', () => { if (opts.current) input.select(); show(); });
   input.addEventListener('click', () => { if (box.hidden) show(); });
   input.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;   // choosing characters in a Chinese input method
     if (e.key === 'Enter' && opts.manual) {
       // Manual mode: Enter adds the store only when the text is a store the tool knows (or a picked suggestion).
       // Any other text just keeps the suggestions open, so a typo never becomes a new custom store by accident.
@@ -1225,10 +1255,21 @@ function setOpen(id, open, focus) {
   }
 }
 
+// The previous day's purchases, kept until the page closes so that starting a new day can be undone
+let stash = null;
+function dropSamples() {
+  state.items.filter(i => i.ex).forEach(i => openItems.delete(i.id));
+  state.items = state.items.filter(i => !i.ex);
+}
 function addItem(m) {
-  if (state.example) { state.items = []; state.example = false; openItems.clear(); }
+  dropSamples();
+  // Purchases of another day never count towards this one
+  if (state.items.length && state.date !== viewDate) {
+    stash = { date: state.date, items: state.items };
+    state.items = []; openItems.clear();
+  }
   state.date = viewDate;
-  const id = Date.now() + Math.floor(Math.random() * 1000);
+  const id = Math.max(0, ...state.items.map(i => i.id)) + 1;
   state.items.push({ id, name: m.name, amt: 0, pay: m.defaultPay || 'card' });
   renderAll();
   const amt = $('amt-' + id);
@@ -1273,27 +1314,53 @@ $('msName').addEventListener('input', () => { $('msAdd').disabled = !$('msName')
 $('msAdd').addEventListener('click', () => {
   const n = $('msName').value.trim(), msg = $('msMsg');
   if (!n) return;
-  const ex = BY_NAME.get(n);
-  if (ex && !ex.guess) { msg.textContent = `「${n}」在台新官網名單內，類型不能改。`; msg.hidden = false; return; }
-  state.custom[n] = { cat: $('msCat').value };
+  const ex = findByName(n), name = ex ? ex.name : n, own = BY_NAME.get(name);
+  if (own && !own.guess) { msg.textContent = `「${name}」在台新官網名單內，類型不能改。`; msg.hidden = false; return; }
+  state.custom[name] = { cat: $('msCat').value };
   $('msName').value = ''; $('msAdd').disabled = true;
-  msg.textContent = `已新增「${n}」，之後搜尋就找得到。`; msg.hidden = false;
+  msg.textContent = `已新增「${name}」，之後搜尋就找得到。`; msg.hidden = false;
   renderAll();
 });
 $('lpcoupon').addEventListener('change', e => { state.lpMonths[viewDate.slice(0, 7)] = e.target.checked; renderAll(); });
-$('day').addEventListener('change', e => { if (e.target.value) { viewDate = clampDate(e.target.value); renderAll(); } });
+// Typing a date fires 'change' on every key, so a date outside the period waits until the field is left
+function setDay(ds) { viewDate = clampDate(ds); renderAll(); }
+$('day').addEventListener('change', e => {
+  const ds = e.target.value;
+  if (ds && (ds === clampDate(ds) || document.activeElement !== e.target)) setDay(ds);
+});
+$('day').addEventListener('blur', e => { if (e.target.value !== viewDate) setDay(e.target.value || viewDate); });
+$('day').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value !== viewDate) setDay(e.target.value || viewDate); });
 // A page left open past midnight moves on to the new day when the user comes back to it
 let lastToday = today();
+addEventListener('storage', e => { if (e.key === KEY) syncFromStorage(); });
+addEventListener('pageshow', syncFromStorage);
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncFromStorage();   // phones pause background tabs, so check again on return
   if (document.hidden || lastToday === today()) return;
   if (viewDate === clampDate(lastToday)) viewDate = clampDate(today());
   lastToday = today();
   renderAll();
 });
 $('toToday').addEventListener('click', () => { viewDate = clampDate(today()); renderAll(); });
-function clearAll() { state.items = []; state.example = false; state.date = viewDate; openItems.clear(); renderAll(); }
+function clearAll() { state.items = []; stash = null; state.date = viewDate; openItems.clear(); renderAll(); }
 $('clearAll').addEventListener('click', clearAll);
-$('dateNotice').addEventListener('click', e => { if (e.target.closest('[data-act="clear"]')) clearAll(); });
+$('dateNotice').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'clear') clearAll();
+  if (b.dataset.act === 'samples') { dropSamples(); renderAll(); }
+  if (b.dataset.act === 'restore' && stash) {
+    // Bring the old purchases back into this list, with ids that are still unique
+    let id = Math.max(0, ...state.items.map(i => i.id));
+    state.items = [...stash.items.map(i => ({ ...i, id: ++id })), ...state.items];
+    stash = null; renderAll();
+  }
+});
+// Editing a sample makes it a real purchase of the day on screen
+function touch(it) {
+  if (!it.ex) return;
+  if (state.items.every(i => i.ex)) state.date = viewDate;
+  delete it.ex;
+}
 
 // Run a change, then scroll back so the given row stays where it was on screen
 function keepRowInPlace(id, change) {
@@ -1312,30 +1379,35 @@ $('itemList').addEventListener('click', e => {
     closeSheet(false);
     openItems.delete(id);
     state.items = state.items.filter(i => i.id !== id);
-    if (!state.items.length) state.example = false;
     renderAll();
   }
 });
+// Amounts are capped at 5 digits (NT$99,999). The decimal point stays visible while typing,
+// otherwise the digits typed after it would join the whole number (123.50 -> 12350)
+const amtText = v => {
+  const [whole, ...rest] = v.normalize('NFKC').replace(/。/g, '.').replace(/[^\d.]/g, '').split('.');
+  return whole.slice(0, 5) + (rest.length ? '.' + rest.join('').slice(0, 2) : '');
+};
+const amtInt = v => +amtText(v).split('.')[0] || 0;
 $('itemList').addEventListener('input', e => {
   if (e.target.dataset.act !== 'amt') return;
   const it = state.items.find(i => i.id === +e.target.closest('.item').dataset.id);
-  // Amounts are capped at 5 digits (NT$99,999)
-  const digits = e.target.value.replace(/\D/g, '').slice(0, 5);
-  if (digits !== e.target.value) e.target.value = digits;
-  it.amt = +digits || 0;
-  state.example = false; state.date = viewDate;
+  const text = amtText(e.target.value);
+  if (text !== e.target.value) e.target.value = text;
+  it.amt = amtInt(text);
+  touch(it);
   softRender();
 });
 // Plain digits while editing, thousands separator when done
-$('itemList').addEventListener('focusin', e => { if (e.target.dataset.act === 'amt') e.target.value = e.target.value.replace(/\D/g, ''); });
-$('itemList').addEventListener('focusout', e => { if (e.target.dataset.act === 'amt' && e.target.value) e.target.value = (+e.target.value.replace(/\D/g, '')).toLocaleString('en-US'); });
+$('itemList').addEventListener('focusin', e => { if (e.target.dataset.act === 'amt') e.target.value = amtText(e.target.value); });
+$('itemList').addEventListener('focusout', e => { if (e.target.dataset.act === 'amt' && e.target.value) e.target.value = amtInt(e.target.value) ? amtInt(e.target.value).toLocaleString('en-US') : ''; });
 // The keyboard's done key: closes the sheet on phones. preventDefault stops the same key press from
 // also pressing 查看, which gets the focus back and would open the sheet again
 $('itemList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.act === 'amt') { e.preventDefault(); e.target.blur(); closeSheet(); } });
 $('itemList').addEventListener('change', e => {
   if (e.target.dataset.act !== 'pay') return;
   const it = state.items.find(i => i.id === +e.target.closest('.item').dataset.id);
-  it.pay = e.target.value; state.example = false; state.date = viewDate;
+  it.pay = e.target.value; touch(it);
   softRender();
 });
 
@@ -1434,7 +1506,7 @@ addEventListener('hashchange', openFromHash);
 // ---------- Update check ----------
 // The page cannot read Taishin's site itself (the browser blocks it), so this checks whether a newer
 // version of this tool (version.json) or newer rules (rules.json) have been published next to it.
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.0.1';
 // The button itself shows the result; every label is four characters wide, so nothing moves.
 let updUrl = '', updTimer = 0;
 $('updBtn').addEventListener('click', async () => {
